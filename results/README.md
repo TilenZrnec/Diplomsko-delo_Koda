@@ -79,6 +79,7 @@ Starejši zagoni (`check_refactor_oldenv`, `subset_v2_local`, `subset_v2`) in ar
 | `metrics.csv`, `metrics_info.json` | dodatni metriki (točnost, logaritemska izguba) vsakega učenja, izračunani iz `predictions/` brez ponovnega zagona, s kontrolo ROC-AUC iz datotek — iz `scripts/compute_metrics.py`; pri sestavljenem naboru v `combined/` | da |
 | `summary/<metrika>/` | iste tabele in testi za dodatno metriko (`accuracy`, `log_loss`) — `src/summary.py` in `src/stats.py` z `--metric`; nasičenost vedno po ROC-AUC | da |
 | `summary/tuning_*`, `summary/leakage_exploratory*`, `summary/properties_*`, `summary/log_loss/logloss_split*` | analize za besedilo diplome (2026-10-28): poskus uglaševanja (`scripts/analyze_tuning.py`, v `cc18_xgb_tuned`), raziskovalni del testa uhajanja (`scripts/explore_leakage.py`, post hoc, v `cc18_leakage`), prednost temeljnih modelov proti lastnostim naborov (`scripts/analyze_properties.py`, v `cc18_v4/combined`), razčlenitev logaritemske izgube (`scripts/analyze_logloss.py`, v `cc18_v4/combined` in `medic3_160_v2/combined`) | da |
+| `summary/literature_*` | primerjava z objavljenimi rezultati (2026-11-06): naši rezultati na 49 množicah CC18, ki jih objavlja tudi članek o TabPFN v2, skupno in po domenah (`scripts/compare_literature.py`, v `cc18_v4/combined`; vir v `literature/README.md`) | da |
 
 ## `datasets/` — lastnosti podatkovnih množic
 
@@ -87,6 +88,16 @@ Starejši zagoni (`check_refactor_oldenv`, `subset_v2_local`, `subset_v2`) in ar
 kategorični atributi, razredi in njihove velikosti, neuravnoteženost, delež
 manjkajočih vrednosti), izračunano iz podatkov, kot jih naloži benchmark. Pri
 zaupnem Medic3 le zbirne številke, ki jih objavi tudi diploma.
+
+`datasets/cc18_domains.csv` (2026-11-06) je **ročna** razvrstitev vseh 72 množic
+CC18 v šest podatkovnih domen po izvoru podatkov, kot ga navaja opis množice na
+OpenML; stolpec `basis` v eni vrstici pove, od kod je razvrstitev. Oznake OpenML
+so preveč neenotne, objavljene razvrstitve CC18 po domenah nismo našli.
+
+## `literature/` — objavljeni rezultati
+
+Rezultati drugih avtorjev za primerjavo, izluščeni s skriptom; vir, kontrolna
+vsota in protokol avtorjev so v `literature/README.md`.
 | `diagnostics/` | dodatne preverbe posameznega zagona, ki jih naredi skript (ne zagon sam), npr. `lightgbm_<različica>_*.csv/.json` iz `scripts/diagnose_lightgbm_medic3.py` — le metrike, nobenih podatkov | da |
 | `PROVENANCE.md`, `sacct.txt` | ročni zapis tega, česar skript ne ve: SLURM opravila, ponovne oddaje, težave | da |
 

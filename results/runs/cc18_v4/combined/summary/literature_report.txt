@@ -1,0 +1,37 @@
+Skladnost z objavljenimi rezultati: results/runs/cc18_v4/combined (+ xgboost_tuned iz results/runs/cc18_xgb_tuned) proti results/literature/hollmann2025_tabzilla.csv
+  objavljenih množic 102, od tega v CC18 49 (povezano po dataset_id); naših množic 72
+
+Skupno (naš / objavljeni, razlika naš - objavljeni):
+  catboost       / catboost      n=49  0.9223 / 0.9267  razlika -0.00437  mediana -0.0012  [-0.0340, +0.0143]  Pearson 0.9974  Spearman 0.9954  > +0.01: 1  < -0.01: 6
+  lightgbm       / lightgbm      n=49  0.9147 / 0.9238  razlika -0.00908  mediana -0.0013  [-0.0710, +0.0336]  Pearson 0.9893  Spearman 0.9686  > +0.01: 1  < -0.01: 11
+  xgboost        / xgboost       n=49  0.9127 / 0.9252  razlika -0.01248  mediana -0.0024  [-0.0779, +0.0160]  Pearson 0.9859  Spearman 0.9787  > +0.01: 1  < -0.01: 13
+  xgboost_tuned  / xgboost       n=49  0.9216 / 0.9252  razlika -0.00356  mediana -0.0008  [-0.0379, +0.0401]  Pearson 0.9949  Spearman 0.9856  > +0.01: 1  < -0.01: 9
+  random_forest  / random_forest n=49  0.9138 / 0.9200  razlika -0.00623  mediana -0.0010  [-0.0693, +0.0260]  Pearson 0.9949  Spearman 0.9971  > +0.01: 1  < -0.01: 11
+  tabpfn         / tabpfn        n=49  0.9363 / 0.9325  razlika +0.00389  mediana +0.0012  [-0.0128, +0.0511]  Pearson 0.9947  Spearman 0.9843  > +0.01: 6  < -0.01: 2
+
+Po domenah (povprečna razlika naš - objavljeni):
+  domena                       n       catboost       lightgbm        xgboost  xgboost_tuned  random_forest         tabpfn
+  Medicina in biologija        9        -0.0033        -0.0015        -0.0086        -0.0018        -0.0056        +0.0012
+  Slike in signali            16        -0.0027        -0.0038        -0.0041        -0.0015        -0.0018        +0.0041
+  Računalništvo in besedila    8        -0.0050        -0.0157        -0.0277        -0.0114        -0.0087        +0.0044
+  Poslovanje in družba         6        -0.0101        -0.0242        -0.0254        +0.0001        -0.0208        +0.0008
+  Naravoslovje in tehnika      6        -0.0053        -0.0045        -0.0045        -0.0008        -0.0021        +0.0125
+  Igre in umetni podatki       4        -0.0021        -0.0181        -0.0169        -0.0095        -0.0049        -0.0003
+  Skupaj                      49        -0.0044        -0.0091        -0.0125        -0.0036        -0.0062        +0.0039
+
+Privzeti ansambli za več kot 0.01 nad objavljenimi uglašenimi:
+  catboost       ilpd +0.0143
+  lightgbm       ilpd +0.0336
+  xgboost        ilpd +0.0160
+  random_forest  ilpd +0.0260
+Množice, kjer je kateri ansambel nad objavljenim: ilpd (583 primerov)
+TabPFN-3.5 - TabPFN v2, najnižje: analcatdata_dmft -0.0128, pc1 -0.0111, blood-transfusion-service-center -0.0058
+TabPFN-3.5 - TabPFN v2, najvišje: ilpd +0.0221, GesturePhaseSegmentationProcessed +0.0342, cylinder-bands +0.0511
+
+Množice po domenah:
+  Medicina in biologija (9): MiceProtein, analcatdata_dmft, breast-w, diabetes, dna, ilpd, sick, splice, wdbc
+  Slike in signali (16): GesturePhaseSegmentationProcessed, banknote-authentication, mfeat-factors, mfeat-fourier, mfeat-karhunen, mfeat-morphological, mfeat-pixel, mfeat-zernike, optdigits, phoneme, satimage, segment, semeion, vehicle, wall-robot-navigation, wilt
+  Računalništvo in besedila (8): analcatdata_authorship, first-order-theorem-proving, kc1, kc2, pc1, pc3, pc4, spambase
+  Poslovanje in družba (6): blood-transfusion-service-center, churn, cmc, credit-approval, credit-g, dresses-sales
+  Naravoslovje in tehnika (6): climate-model-simulation-crashes, cylinder-bands, eucalyptus, ozone-level-8hr, qsar-biodeg, steel-plates-fault
+  Igre in umetni podatki (4): balance-scale, car, kr-vs-kp, tic-tac-toe

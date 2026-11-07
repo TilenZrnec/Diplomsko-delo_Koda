@@ -278,6 +278,20 @@ while its predictions are on the machine.
   with p(true) < eps and the rest, from predictions, checked against
   `metrics.csv` → `summary/log_loss/logloss_split*`; run on `cc18_v4/combined`
   and `medic3_160_v2/combined`).
+  **Agreement with published results (added 2026-11-06, mentor: in the
+  Materials chapter, overall and by data domain):** `extract_hollmann2025.py
+  <pdf>` (Supplementary Table 4 of the TabPFN v2 Nature paper, TabZilla: 102
+  sets × 11 methods, via `pdftotext -layout`; stops unless every row has 11
+  values → `results/literature/hollmann2025_tabzilla.csv`, source + sha256 in
+  `results/literature/README.md`, the PDF itself is not committed),
+  `compare_literature.py` (our `cc18_v4/combined` pivot + `xgboost_tuned` from
+  `cc18_xgb_tuned` vs their tuned trees and TabPFN v2 on the 49 shared CC18 sets,
+  matched by dataset_id; overall and by domain from
+  `results/datasets/cc18_domains.csv` → `cc18_v4/combined/summary/literature_*`).
+  `cc18_domains.csv` is a **hand-made classification** of all 72 sets into six
+  domains by the data's origin as given in the OpenML description (one-line
+  `basis` per set); OpenML tags were too inconsistent to use, and no published
+  domain classification of CC18 was found (TabTune's is mostly "Other").
 - `results/` — see `results/README.md`. `results/runs/<run_id>/` per run
   (`manifest.json`, `per_dataset/`, `predictions/` [gitignored],
   `results.csv`, `summary/`, `diagnostics/` [checks made by a script after the
@@ -537,7 +551,10 @@ hardware as much as algorithms and the thesis must say so. Summaries report the
     `_load_csv` would skip a missing `drop_cols` name silently, left as is
     because the Medic3 file is never changed (user, 2026-10-21);
   - **missingness itself is a strong predictor** (e.g. A177 observed in 99.5 %
-    of class C152's rows vs. 0.0 % of C202's). **Only TabICL loses this signal,
+    of class C152's rows vs. 0.0 % of C202's; 206/207 vs 0/233 — the thesis (4.2)
+    cites these counts, not the percentages, because the script's 200-row and 2 %
+    filters are ad hoc search heuristics without a source, user 2026-11-07).
+    **Only TabICL loses this signal,
     inside its own library** (until 2026-10-14 RandomForest did too, through
     *our* median imputation, which was not minimal — removed, RF now takes NaN
     natively; `medic3_raw` / `medic3_160` RF rows are superseded by

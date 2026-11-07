@@ -1,0 +1,73 @@
+dataset_id,dataset,domain,basis
+3,kr-vs-kp,Igre in umetni podatki,končnice šaha (kralj in trdnjava proti kralju in kmetu)
+6,letter,Slike in signali,atributi slik tiskanih črk
+11,balance-scale,Igre in umetni podatki,umetno ustvarjena za modeliranje rezultatov psiholoških poskusov
+12,mfeat-factors,Slike in signali,atributi slik ročno pisanih števk
+14,mfeat-fourier,Slike in signali,atributi slik ročno pisanih števk
+15,breast-w,Medicina in biologija,citološke značilnosti tumorjev dojke
+16,mfeat-karhunen,Slike in signali,atributi slik ročno pisanih števk
+18,mfeat-morphological,Slike in signali,atributi slik ročno pisanih števk
+22,mfeat-zernike,Slike in signali,atributi slik ročno pisanih števk
+23,cmc,Poslovanje in družba,anketa o kontracepciji v Indoneziji (1987)
+28,optdigits,Slike in signali,slike ročno pisanih števk
+29,credit-approval,Poslovanje in družba,odobritev kreditnih kartic
+31,credit-g,Poslovanje in družba,kreditna sposobnost
+32,pendigits,Slike in signali,zapis gibanja peresa pri pisanju števk
+37,diabetes,Medicina in biologija,diagnoza sladkorne bolezni
+38,sick,Medicina in biologija,bolezni ščitnice
+44,spambase,Računalništvo in besedila,frekvence besed v elektronskih sporočilih (neželena pošta)
+46,splice,Medicina in biologija,zaporedja genov (mesta izrezovanja)
+50,tic-tac-toe,Igre in umetni podatki,končni položaji igre križci in krožci
+54,vehicle,Slike in signali,atributi silhuet vozil
+151,electricity,Poslovanje in družba,cene na trgu električne energije (Novi Južni Wales)
+182,satimage,Slike in signali,večspektralni satelitski posnetki (Landsat)
+188,eucalyptus,Naravoslovje in tehnika,kmetijstvo: primernost sadik evkaliptusa za varovanje tal
+300,isolet,Slike in signali,govor (izgovorjene črke)
+307,vowel,Slike in signali,govor (samoglasniki)
+458,analcatdata_authorship,Računalništvo in besedila,frekvence besed v besedilih štirih avtorjev
+469,analcatdata_dmft,Medicina in biologija,indeks zobne gnilobe (DMFT) ob preventivnih ukrepih
+554,mnist_784,Slike in signali,slike ročno pisanih števk
+1049,pc4,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1050,pc3,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1053,jm1,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1063,kc2,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1067,kc1,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1068,pc1,Računalništvo in besedila,metrike programske kode in napake (NASA)
+1461,bank-marketing,Poslovanje in družba,neposredno trženje banke
+1462,banknote-authentication,Slike in signali,atributi slik pristnih in ponarejenih bankovcev
+1464,blood-transfusion-service-center,Poslovanje in družba,vedenje krvodajalcev (trženjski model RFM)
+1468,cnae-9,Računalništvo in besedila,besedilni opisi dejavnosti podjetij
+1475,first-order-theorem-proving,Računalništvo in besedila,izbira hevristike pri avtomatskem dokazovanju izrekov
+1478,har,Slike in signali,senzorji pametnega telefona (prepoznavanje dejavnosti)
+1480,ilpd,Medicina in biologija,bolezni jeter
+1485,madelon,Igre in umetni podatki,umetno ustvarjena (izziv NIPS 2003 v izbiri atributov)
+1486,nomao,Računalništvo in besedila,ujemanje zapisov o lokacijah (Nomao)
+1487,ozone-level-8hr,Naravoslovje in tehnika,meritve okolja (napoved dni z visoko koncentracijo ozona)
+1489,phoneme,Slike in signali,govor (nosni in ustni glasovi)
+1494,qsar-biodeg,Naravoslovje in tehnika,kemija: biorazgradljivost molekul
+1497,wall-robot-navigation,Slike in signali,ultrazvočni senzorji robota
+1501,semeion,Slike in signali,slike ročno pisanih števk
+1510,wdbc,Medicina in biologija,značilnosti celičnih jeder tumorjev dojke
+1590,adult,Poslovanje in družba,popis prebivalstva (dohodek)
+4134,Bioresponse,Naravoslovje in tehnika,kemija: biološki odziv molekul
+4534,PhishingWebsites,Računalništvo in besedila,značilnosti spletnih strani (ribarjenje)
+4538,GesturePhaseSegmentationProcessed,Slike in signali,video posnetki kretenj
+6332,cylinder-bands,Naravoslovje in tehnika,industrija: zastoji pri globokem tisku
+23381,dresses-sales,Poslovanje in družba,prodaja oblek
+23517,numerai28.6,Poslovanje in družba,šifrirani podatki borznega trga (Numerai)
+40499,texture,Slike in signali,atributi tekstur na slikah
+40668,connect-4,Igre in umetni podatki,položaji igre štiri v vrsto
+40670,dna,Medicina in biologija,zaporedja genov (mesta izrezovanja)
+40701,churn,Poslovanje in družba,odhod naročnikov telefonije
+40923,Devnagari-Script,Slike in signali,slike ročno pisanih znakov pisave devanagari
+40927,CIFAR_10,Slike in signali,barvne slike predmetov
+40966,MiceProtein,Medicina in biologija,izražanje beljakovin pri miših
+40975,car,Igre in umetni podatki,izpeljana iz hierarhičnega odločitvenega modela DEX
+40978,Internet-Advertisements,Računalništvo in besedila,slike na spletnih straneh (oglasi)
+40979,mfeat-pixel,Slike in signali,slike ročno pisanih števk
+40982,steel-plates-fault,Naravoslovje in tehnika,industrija: napake jeklenih plošč
+40983,wilt,Slike in signali,satelitski posnetki (Quickbird) bolnih dreves
+40984,segment,Slike in signali,atributi segmentov slik na prostem
+40994,climate-model-simulation-crashes,Naravoslovje in tehnika,neuspehi simulacij podnebnega modela
+40996,Fashion-MNIST,Slike in signali,slike oblačil
+41027,jungle_chess_2pcs_raw_endgame_complete,Igre in umetni podatki,končnice igre džungelski šah

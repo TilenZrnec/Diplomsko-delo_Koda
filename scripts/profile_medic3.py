@@ -152,13 +152,17 @@ def report(p):
         if col_obs[i] < 0.02 * n:
             continue
         rates = sorted((p["obs_by_class"][i][c] / class_n[c], c) for c in big)
-        spread.append((rates[-1][0] - rates[0][0], header[i], rates[-1], rates[0]))
+        spread.append((rates[-1][0] - rates[0][0], header[i], rates[-1], rates[0], i))
     spread.sort(reverse=True)
     print(f"\nmanjkajočost sama kot napovednik {TARGET_COL} "
           f"(razredi z >=200 vrsticami, 5 najmočnejših stolpcev):")
-    for d, name, hi, lo in spread[:5]:
-        print(f"   {name}: opažen pri {hi[1]} v {100*hi[0]:.1f}% vrstic, "
-              f"pri {lo[1]} v {100*lo[0]:.1f}% -> razpon {100*d:.1f} odstotnih točk")
+    for d, name, hi, lo, i in spread[:5]:
+        # Poleg deležev izpišemo še števili vrstic (opaženih/vseh v razredu), ki ju
+        # navaja diploma (razdelek 4.2) in ki ne zavisita od praga 200.
+        print(f"   {name}: opažen pri {hi[1]} v {100*hi[0]:.1f}% vrstic "
+              f"({p['obs_by_class'][i][hi[1]]}/{class_n[hi[1]]}), "
+              f"pri {lo[1]} v {100*lo[0]:.1f}% ({p['obs_by_class'][i][lo[1]]}/{class_n[lo[1]]}) "
+              f"-> razpon {100*d:.1f} odstotnih točk")
     print("   -> vzorec manjkajočosti je močan signal; imputacija ga uniči, "
           "zato ga je treba ohraniti (npr. z indikatorji manjkajočosti)")
 
