@@ -49,7 +49,10 @@ def prepare(X_train, X_test, categorical_cols):
     return X_train, X_test
 
 
-def run(X_train, y_train, X_test, y_test, categorical_cols, random_state):
+def run(X_train, y_train, X_test, y_test, categorical_cols, random_state, params=None):
+    """Privzeti XGBoost. params (slovar) poda le dodatni poskus boost_lr005
+    (src/models/boost_lr005.py, npr. learning_rate in n_estimators); privzeto
+    None, tj. knjižnične privzete vrednosti - glavni protokol ga nikoli ne poda."""
     result = {
         "model": "XGBoost",
         "roc_auc": None,
@@ -65,7 +68,7 @@ def run(X_train, y_train, X_test, y_test, categorical_cols, random_state):
     try:
         X_train, X_test = prepare(X_train, X_test, categorical_cols)
 
-        clf = XGBClassifier(random_state=random_state)
+        clf = XGBClassifier(random_state=random_state, **(params or {}))
 
         t0 = time.perf_counter()
         clf.fit(X_train, y_train)

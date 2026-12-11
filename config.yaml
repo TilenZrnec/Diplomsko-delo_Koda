@@ -126,3 +126,21 @@ leakage:
   # spremenjeni različici znotraj modela. Referenca: značilen rezultat je skladen s
   # pomnjenjem le, če je delta na Medic3 značilno manjši od mediane delta na CC18
   # (enostranski popravljeni t-test na foldih Medic3).
+
+# Dodatni poskus po mentorjevih pripombah k prvemu osnutku (2026-12-01): "za mnogo
+# razredov (kot Medic3) se priporoča nižji learning rate, recimo 0.05 in več
+# estimatorjev (dreves) - 200 do 500"; sam je na Medic3 z XGBoost (0.05, 200 dreves,
+# globina 6) dosegel točnost 48,37 % (naš privzeti XGBoost 46,00 %).
+# XGBoost in LightGBM z nižjo stopnjo učenja in več drevesi. Ključ je ime algoritma
+# v REGISTRY (registrira ga src/models/boost_lr005.py), 'base' je modul privzetega
+# algoritma, ostalo so parametri, ki se razlikujejo od privzetih. Predobdelava, seme
+# in foldi so isti kot pri privzetem algoritmu. To ni uglaševanje: nastavitvi sta
+# določeni vnaprej, ne izbrani na podatkih. Globina drevesa 6 je pri XGBoost
+# privzeta, zato je xgboost_lr005_n200 natanko mentorjeva nastavitev.
+# Zagon: scripts/run_boost_lr005.sh (zagoni cc18_boost_lr005, medic3_raw_boost_lr005,
+# medic3_160_boost_lr005).
+boost_lr005:
+  xgboost_lr005_n200:  {base: xgboost,  learning_rate: 0.05, n_estimators: 200}
+  xgboost_lr005_n500:  {base: xgboost,  learning_rate: 0.05, n_estimators: 500}
+  lightgbm_lr005_n200: {base: lightgbm, learning_rate: 0.05, n_estimators: 200}
+  lightgbm_lr005_n500: {base: lightgbm, learning_rate: 0.05, n_estimators: 500}

@@ -9,6 +9,7 @@ Vsak modul izpostavi:
 """
 
 from . import (
+    boost_lr005,
     catboost_model,
     lightgbm_model,
     random_forest,
@@ -29,3 +30,9 @@ REGISTRY = {
     # xgboost_tuned): XGBoost z iskanjem po mreži in gnezdenim prečnim preverjanjem.
     "xgboost_tuned": xgboost_tuned,
 }
+
+# Dodatni poskus po mentorjevih pripombah (2026-12-01): XGBoost in LightGBM z nižjo
+# stopnjo učenja in več drevesi, npr. xgboost_lr005_n200. Imena in parametri so v
+# config.yaml (boost_lr005); tudi teh ni v config.yaml algorithms, zato jih glavni
+# protokol nikoli ne požene - le scripts/run_boost_lr005.sh z --algorithms.
+REGISTRY.update(boost_lr005.variants())

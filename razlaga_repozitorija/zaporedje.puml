@@ -204,6 +204,10 @@ note over MODEL
   src/models/tabicl_model.py    - SUROVO, fallback šele ob napaki (USES_GPU)
   src/models/xgboost_tuned.py   - poskus uglaševanja: mreža 128 nastavitev,
                                   gnezdeno PP na učnem delu; le z ~--algorithms
+  src/models/boost_lr005.py     - dodatni poskus (mentor 2026-12-01): iz config.yaml
+                                  (boost_lr005) naredi xgboost_lr005_n200 ... -
+                                  privzeti modul z learning_rate 0,05 in 200/500
+                                  drevesi (argument params); le z ~--algorithms
 
   Vsi so oviti v try/except: izjema se zapiše v
   result["error"] in se NE dvigne naprej (fail-soft),
@@ -239,6 +243,7 @@ box "Računsko vozlišče (H100, BREZ interneta)" #EEF6FD
     participant "scripts/run_tuning.sh" as SHT
     participant "scripts/run_leakage.sh" as SHL
     participant "scripts/run_leakage_cpu.sh" as SHLC
+    participant "scripts/run_boost_lr005.sh" as SHB
     participant "src/run_one_dataset.py" as ONE
     participant "src/config.py" as CFGPY
     participant "src/runner.py" as RUN
@@ -381,6 +386,19 @@ U -> SLURM : DATASET_SET=medic3_160_leakage ... sbatch ~--array=0-2\nscripts/run
 activate SHLC
 SHLC -> ONE : ~--index $SLURM_ARRAY_TASK_ID ~--algorithms catboost\n(ena različica na task, privzeta CPU particija)
 deactivate SHLC
+
+== Korak 2e: XGBoost in LightGBM s stopnjo učenja 0,05 (mentor 2026-12-01, le CPU) ==
+
+U -> SLURM : DATASET_SET=cc18 RUN_ID=cc18_boost_lr005 sbatch\n~--array=0-26,28-59,62-69,71%8 scripts/run_boost_lr005.sh
+activate SHB
+SHB -> ONE : ~--index $SLURM_ARRAY_TASK_ID ~--algorithms xgboost xgboost_lr005_n200\nxgboost_lr005_n500 lightgbm lightgbm_lr005_n200 lightgbm_lr005_n500
+ONE -> RUN : run_dataset(spec, ..., algorithms=[šest imen])
+RUN -> PD : <id>~__xgboost-...-lightgbm_lr005_n500.csv (+ stolpec hyperparameters)
+deactivate SHB
+U -> SLURM : SPLIT=algorithm ... sbatch (štirje veliki nabori CC18 in Medic3):\nindeks = nabor x 6 + algoritem, en algoritem na task
+activate SHB
+SHB -> ONE : ~--index $((task / 6)) ~--algorithms <algoritem task % 6>
+deactivate SHB
 
 == Korak 3: združevanje ==
 

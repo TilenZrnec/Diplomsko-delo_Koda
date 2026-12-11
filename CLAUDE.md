@@ -97,8 +97,12 @@ while its predictions are on the machine.
   `random_state`, `n_splits`, `n_repeats`, `algorithms`, `dataset_sets`
   (name → JSON file of dataset specs), `cache_dir`, `results_dir`,
   `save_predictions`, `saturation_threshold`, `alpha`, and `tuning` (inner
-  folds, `n_estimators` list, grid — only for `xgboost_tuned`), and `leakage`
-  (the leakage test's fixed parameters: arms, noise, seed, models, control).
+  folds, `n_estimators` list, grid — only for `xgboost_tuned`), `leakage`
+  (the leakage test's fixed parameters: arms, noise, seed, models, control), and
+  `boost_lr005` (the extra experiment after the mentor's review, 2026-12-01: one
+  row per variant, name → `base` module + the parameters that differ from the
+  defaults, e.g. `xgboost_lr005_n200: {base: xgboost, learning_rate: 0.05,
+  n_estimators: 200}`; What is next, step 9).
   `dataset_sets` also has `medic3_160` (Medic3 capped at 160 classes),
   `cc18_tuning` (the 68 sets of the tuning experiment) and the leakage sets
   `cc18_leakage`, `medic3_160_leakage`, `leakage_smoke` (written by
@@ -155,6 +159,15 @@ while its predictions are on the machine.
   `config.yaml` `algorithms`: the tuning experiment, run with `--algorithms
   xgboost_tuned` (see What is next, step 7). It uses `xgboost_model.prepare()`,
   so its input is identical to the default XGBoost's.
+  `src/models/boost_lr005.py` (2026-12-11, What is next, step 9) turns each row
+  of `config.yaml` `boost_lr005` into a REGISTRY entry (`xgboost_lr005_n200`,
+  `xgboost_lr005_n500`, `lightgbm_lr005_n200`, `lightgbm_lr005_n500`): it calls
+  the default module's `run()` with the optional `params` argument (added to
+  `xgboost_model.run` and `lightgbm_model.run`; `None` = the old call, checked
+  Δproba 0 against the previous module), so input, preprocessing, seed and folds
+  equal the default's and only the listed parameters differ; they go to the
+  `hyperparameters` column. Not in `config.yaml` `algorithms`: only via
+  `--algorithms` (`scripts/run_boost_lr005.sh`).
   The two foundation-model modules also expose `checkpoint_name()` (weights file,
   read without loading the model). `tabpfn_model.make_classifier(random_state)`
   is the **only** place a TabPFN classifier is built:
@@ -240,7 +253,12 @@ while its predictions are on the machine.
   `run_leakage.sh` (SLURM GPU, one dataset per task, its arms in a row on one
   node, takes `RUN_ID`, optional `DATASET_SET`, `ALGORITHMS`),
   `run_leakage_cpu.sh` (SLURM CPU partition, one spec = one arm per task; for
-  Medic3-160 CatBoost), `analyze_leakage.py <run> [--reference <run>]` (the
+  Medic3-160 CatBoost), `run_boost_lr005.sh` (SLURM CPU, the step-9 experiment:
+  default XGBoost and LightGBM + the four `boost_lr005` variants; takes `RUN_ID`,
+  `DATASET_SET`, optional `ALGORITHMS`; without `SPLIT` one task = one dataset with
+  all six in a row, with `SPLIT=algorithm` one task = one (dataset, algorithm),
+  index = dataset × 6 + algorithm — for Medic3 and the four big CC18 sets; exact
+  commands in its header), `analyze_leakage.py <run> [--reference <run>]` (the
   pre-registered analysis, writes `summary/leakage_*`),
   `compute_metrics.py <run|dir>` (accuracy and log loss of every fit from its
   saved `predictions/*.npz` — no re-run; for `combined/` the row's `run_id`
@@ -1340,7 +1358,10 @@ Writing/citation rules live in the thesis repo's `CLAUDE.md`
 - Each model module fails soft: exceptions go to `result["error"]`, never
   raised, so one failing (dataset, algorithm, fold) doesn't crash a run.
 - All algorithms use **default hyperparameters** — intentional per the thesis
-  protocol, not an oversight to "fix". The only non-defaults are the seed
+  protocol, not an oversight to "fix". (Separate, labelled experiments are the
+  exception and never replace the default rows: `xgboost_tuned`, step 7, and the
+  `boost_lr005` variants, step 9, whose parameters are in `config.yaml` and in each
+  row's `hyperparameters`.) The only non-defaults are the seed
   (`random_state`) and compute/logging settings:
   `RandomForestClassifier(n_jobs=-1)`, `LGBMClassifier(verbosity=-1)`,
   `CatBoostClassifier(verbose=False, allow_writing_files=False)`; TabPFN's

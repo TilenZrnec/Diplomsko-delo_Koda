@@ -29,7 +29,10 @@ PREPROCESSING = (
 )
 
 
-def run(X_train, y_train, X_test, y_test, categorical_cols, random_state):
+def run(X_train, y_train, X_test, y_test, categorical_cols, random_state, params=None):
+    """Privzeti LightGBM. params (slovar) poda le dodatni poskus boost_lr005
+    (src/models/boost_lr005.py, npr. learning_rate in n_estimators); privzeto
+    None, tj. knjižnične privzete vrednosti - glavni protokol ga nikoli ne poda."""
     result = {
         "model": "LightGBM",
         "roc_auc": None,
@@ -57,7 +60,7 @@ def run(X_train, y_train, X_test, y_test, categorical_cols, random_state):
             X_train[c] = X_train[c].astype("category")
             X_test[c] = X_test[c].astype("category").cat.set_categories(X_train[c].cat.categories)
 
-        clf = LGBMClassifier(random_state=random_state, verbosity=-1)
+        clf = LGBMClassifier(random_state=random_state, verbosity=-1, **(params or {}))
 
         t0 = time.perf_counter()
         clf.fit(X_train, y_train, categorical_feature=categorical_cols or "auto")
