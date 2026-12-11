@@ -1330,7 +1330,8 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      only, 68 CC18 sets, no Medic3 — this run asks "one recommended setting
      instead of the defaults", it does not repeat the tuning.
    - **Not run, with reasons:** CatBoost — its default already uses 1000
-     iterations with a learning rate it sets from the data size,
+     iterations with a learning rate it sets from the data size (0.1 on
+     Medic3-220 fold 0, depth 6: `get_all_params()` after one iteration),
      and Medic3-220 took 33.8 h for 15 fits (job `20318169`); RandomForest — no
      learning rate; the foundation models — unchanged. Waiting for the mentor's
      answer: choice of algorithms (Povzetek: SVM, NN), leakage-test extension
@@ -1350,6 +1351,15 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      below 200 on all three, the LightGBM variants at or below their default.
      Training time against the default: XGBoost ×1.7 (200) and ×3.7 (500),
      LightGBM ×1.8 and ×4.2.
+   - **Medic3 fold-0 preview on Kremen** (scratch script, no run folder,
+     2026-12-11; Kremen's XGBoost differs from Arnes by ~5e-4, so a preview
+     only): `xgboost_lr005_n200` on Medic3-220 accuracy 0.4817 (same fold:
+     default 0.4641, CatBoost 0.4830; his 48.37 %), ROC-AUC 0.9453 (0.9331,
+     0.9546), log loss 2.118 (2.472, 2.039); on Medic3-160 accuracy 0.4980
+     (0.4779, 0.4997), ROC-AUC 0.9538 (0.9415, 0.9607), log loss 1.981
+     (2.308, 1.913). `lightgbm_lr005_n200` still collapses: accuracy
+     0.066 / 0.121, ROC-AUC 0.500 / 0.530. Time per fit on Kremen: XGBoost
+     663 s / 570 s, LightGBM 181 s / 194 s.
    - **On Arnes** (ssh window, repo root; `squeue -u tz43558` must show no job
      of ours and `git status --short` nothing, then `git pull`):
           DATASET_SET=cc18 RUN_ID=cc18_boost_lr005 sbatch --array=0-26,28-59,62-69,71%8 scripts/run_boost_lr005.sh
