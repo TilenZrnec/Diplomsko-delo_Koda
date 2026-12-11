@@ -66,7 +66,9 @@ rerun plus the earlier run.
 | `subset_v4_local` | 3 datasets, RF + XGBoost, Kremen: check of the out-of-the-box fix; `diagnostics/audit_defaults.txt` = audit of all six | evidence only, not thesis results |
 | `cc18_leakage` (Arnes H100, job `20724058`, 2026-10-21) | **leakage test**: 34 non-saturated CC18 sets × 3 arms (original, monotone warp, warp + noise) × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1530 rows, 0 errors; `DESIGN.md` = the pre-registered design with sources; `PROVENANCE.md` = receipts, checks, result; `summary/leakage_*` = the pre-registered analysis; `diagnostics/perturbation_check.csv` = data-only check of the arms; `metrics.csv` | thesis results of experiment 3 (with `medic3_160_leakage`) |
 | `medic3_160_leakage` (Arnes, jobs `20724059`/`20724060`, 2026-10-21/22) | leakage-test reference: Medic3-160 × the same 3 arms, 45 rows, 0 errors (FMs on GPU, CatBoost on the CPU partition); `PROVENANCE.md`, `metrics.csv` | reference for `cc18_leakage` |
+| `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only; prepared 2026-12-11, not yet submitted) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows expected), Medic3-220 and Medic3-160 (90 each) | numbers for the mentor's questions; their place in the thesis is decided with him |
 | `subset_xgb_tuned_local` | 3 datasets (credit-g, diabetes, sick), `xgboost_tuned`, Kremen: pilot of the tuning experiment before Arnes | evidence only |
+| `subset_boost_lr005_local` | 3 datasets (credit-g, diabetes, sick), default XGBoost and LightGBM + the four `boost_lr005` variants, Kremen: pilot of step 9 before Arnes | evidence only |
 | `leakage_smoke_local` | sick × 3 arms × CatBoost, TabPFN-3.5, TabICL, Kremen RTX 3060, from `6444529` (clean tree), 45 rows, 0 errors: technical check of the leakage code (sick is saturated, so not in the test) | evidence only |
 | `subset_v3_local` | 3 datasets, all six, Kremen: check that the 2026-10-05 freeze works | evidence only |
 | `subset_v3` | the same check on Arnes | evidence only |
@@ -1297,6 +1299,88 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      seeing results; report whatever comes out (the limitation is stated
      regardless). The tuning-run training-path check is `git diff f7d8366
      0ad1a88 -- <training path>` (the part-2 commit), no longer against HEAD.
+9. **Learning rate 0.05 for XGBoost and LightGBM (`boost_lr005`) — prepared
+   2026-12-11 (code `48a0088`), not yet submitted.** Trigger: the mentor's
+   review of the first draft. Email 2026-12-01: "sumljivo slabi rezultati
+   drevesnih modelov: za mnogo razredov (kot Medic3) se priporoča nižji
+   learning rate, recimo 0.05 in več estimatorjev (dreves) - 200 do 500. Jaz
+   ponavadi začnem z 0.05 in 200 ... del eksperimentov bi bilo dobro
+   ponoviti". Annotated PDF (thesis repo, `Popravljeno-diplomsko-delo.pdf`),
+   p. 54, at the Medic3-220 accuracy table: "to je nekam nizko, jaz dosežem
+   48,37 %: 200 dreves, learning-rate 0.05, max-depth 6, n-estim. 200" (ours:
+   XGBoost 0.4600, CatBoost 0.4824), and "Glede na to, da se temeljni modeli z
+   učno množico sami 'uglasijo', to ni čisto fair primerjava." The user's email
+   to him (~2026-12-03, no answer by 2026-12-11) asks whether recommended
+   settings should be an extra experiment or the main protocol, and how exactly
+   he got 48.37 % (220 classes? Index and Field dropped? one split or CV? other
+   parameters default?). These runs give the numbers for either answer; the
+   user decided 2026-12-11 to run them before the meeting.
+   - **Design (fixed before any result):** four fixed variants — XGBoost and
+     LightGBM × learning rate 0.05 × 200 and 500 trees (both ends of his
+     range), everything else the library default (XGBoost's default
+     `max_depth` is 6, so `xgboost_lr005_n200` is exactly his setting). Not
+     tuning: nothing is chosen on any data, all four are reported. Same input,
+     preprocessing, folds (seed 42, 5 × 3) and model seeds (42 + repeat) as the
+     thesis rows. The default XGBoost and LightGBM run again in the same job: a
+     check (must equal the thesis rows; XGBoost on Medic3 differed by ~5e-4
+     between Kremen and Arnes, so another CPU type may do the same, and a
+     collapsed LightGBM is not bit-reproducible) and a same-node time baseline
+     (compare the variants' times only with these). CPU only. Relation to step
+     7: that grid had learning rates {0.3, 0.1, 0.03, 0.01}, not 0.05, XGBoost
+     only, 68 CC18 sets, no Medic3 — this run asks "one recommended setting
+     instead of the defaults", it does not repeat the tuning.
+   - **Not run, with reasons:** CatBoost — its default already uses 1000
+     iterations with a learning rate it sets from the data size,
+     and Medic3-220 took 33.8 h for 15 fits (job `20318169`); RandomForest — no
+     learning rate; the foundation models — unchanged. Waiting for the mentor's
+     answer: choice of algorithms (Povzetek: SVM, NN), leakage-test extension
+     (p. 59–62, 66, 68), hierarchical use on Medic3 (p. 24), tuning on the four
+     image sets (p. 55, "saj bi lahko počakali!"; left out on cost in step 7 —
+     estimate 2026-12-11 from step 7's tuned/default training-time ratio,
+     median 520×: ~2,700 h of 8-core compute, Devnagari-Script alone ~1,800 h,
+     vs 197 h for all 68 tuned sets).
+   - **Pilot `subset_boost_lr005_local`** (Kremen, from `48a0088`, clean tree,
+     2026-12-11): 270 fits, 0 errors, 270 prediction files; default XGBoost and
+     LightGBM identical to `cc18_v4/combined` (45/45 folds each, Δ 0); the
+     `hyperparameters` column holds each variant's two values and is empty for
+     the defaults; `compute_metrics.py` works (ROC-AUC from the files within
+     2.2e-16). Mean ROC-AUC, a technical check on three small sets only:
+     XGBoost 0.05/200 above its default on all three (credit-g 0.7735 vs
+     0.7610, diabetes 0.8121 vs 0.7916, sick 0.9977 vs 0.9971), 500 trees
+     below 200 on all three, the LightGBM variants at or below their default.
+     Training time against the default: XGBoost ×1.7 (200) and ×3.7 (500),
+     LightGBM ×1.8 and ×4.2.
+   - **On Arnes** (ssh window, repo root; `squeue -u tz43558` must show no job
+     of ours and `git status --short` nothing, then `git pull`):
+          DATASET_SET=cc18 RUN_ID=cc18_boost_lr005 sbatch --array=0-26,28-59,62-69,71%8 scripts/run_boost_lr005.sh
+          DATASET_SET=cc18 SPLIT=algorithm RUN_ID=cc18_boost_lr005 sbatch --array=162-167,360-371,420-425 --partition=long --time=4-00:00:00 scripts/run_boost_lr005.sh
+          DATASET_SET=medic3 SPLIT=algorithm RUN_ID=medic3_raw_boost_lr005 sbatch --array=0-5 --time=2-00:00:00 scripts/run_boost_lr005.sh
+          DATASET_SET=medic3_160 SPLIT=algorithm RUN_ID=medic3_160_boost_lr005 sbatch --array=0-5 --time=2-00:00:00 scripts/run_boost_lr005.sh
+     The first does the 68 ordinary CC18 sets (one task = one set, all six
+     algorithms); the second the four big ones (27 mnist_784, 60
+     Devnagari-Script, 61 CIFAR_10, 70 Fashion-MNIST), one task per (set,
+     algorithm), on `long`; the last two Medic3, one task per algorithm.
+     Expected rows: `cc18_boost_lr005` 72 × 6 × 15 = 6480, each Medic3 run 6 ×
+     15 = 90. Estimated 8-core compute (fast node; slow wn116/wn119 up to
+     ~2.6×): CC18 ~62 h (Devnagari-Script ~39 h, CIFAR_10 ~14 h, the other 68
+     ~3.5 h), Medic3-220 ~13 h (XGBoost with 500 trees ~6.4 h), Medic3-160
+     ~6 h; past Medic3 XGBoost/LightGBM tasks peaked at 2.3 GB. No `git pull`
+     on Arnes until every job of the three runs is done. A TIMEOUT task is
+     resubmitted with the same command and RUN_ID, only its index in
+     `--array` (the runner resumes after the last finished fold).
+   - **After the runs:** on Arnes `merge_results.py` per run, `sacct -j <ids>
+     --format=JobID,JobName%20,Elapsed,MaxRSS,State,NodeList` into each run's
+     `sacct.txt`, a `PROVENANCE.md` per run, commit + push from Arnes; copy the
+     predictions to Kremen (the Medic3 ones never to GitHub; USB copy by the
+     user); `compute_metrics.py` on each run; check the default rows against
+     the thesis (`compare_results.py` with `cc18_v4/combined` and the two
+     Medic3 `combined/`). Analysis, planned before the results: each variant
+     against its default — mean and median Δ, wins/losses, Wilcoxon
+     signed-rank with Holm over the four variants on the 72 CC18 sets — for
+     ROC-AUC, accuracy and log loss; whether any variant changes the thesis
+     comparison with CatBoost, TabPFN-3.5 and TabICL; on Medic3 the 15-fold
+     accuracy next to his 48.37 %, and whether LightGBM still collapses. How
+     it enters the thesis is decided with the mentor.
 
 ## FRI methodology requirements (official diploma guidelines)
 Writing/citation rules live in the thesis repo's `CLAUDE.md`

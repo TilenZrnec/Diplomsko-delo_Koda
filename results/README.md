@@ -47,10 +47,27 @@ zagona (`sources.json` pove, od kod je kateri algoritem).
 | `cc18_leakage` | test uhajanja na 34 nenasičenih naborih CC18 (36 brez dveh brez številskega atributa), vsak v treh različicah (izvirni, monotona preslikava, preslikava s šumom) × CatBoost, TabPFN-3.5, TabICL × foldi 0–4; 1530 vrstic, brez napak (job `20724058`); **`DESIGN.md` = vnaprej določena zasnova z viri**, `PROVENANCE.md` = potrdila, preverbe in rezultat, `summary/leakage_*` = vnaprej določena analiza, `diagnostics/perturbation_check.csv` = preverba preslikav (le podatki); analiza `scripts/analyze_leakage.py` | Arnes `~/envs/tabular3.5`, H100 |
 | `medic3_160_leakage` | referenca testa uhajanja: Medic3-160 v istih treh različicah, 45 vrstic, brez napak (joba `20724059`, `20724060`; temeljna modela na GPU, CatBoost na CPU particiji) | Arnes, H100 + CPU |
 
+**Dodatni poskus po mentorjevih pripombah: stopnja učenja 0,05 — pripravljen 2026-12-11, še ni oddan**
+
+Mentor je k prvemu osnutku (2026-12-01) zapisal, da so rezultati drevesnih
+modelov sumljivo slabi in da se za veliko razredov priporoča stopnja učenja 0,05
+z 200 do 500 drevesi; z XGBoost (0,05, 200 dreves, globina 6) na Medic3 doseže
+48,37 % točnosti, naš privzeti XGBoost 46,00 %. Štiri stalne nastavitve
+(`config.yaml`, ključ `boost_lr005`; to ni uglaševanje), v istem zagonu še
+privzeta XGBoost in LightGBM kot preverba in časovna primerjava na istem
+vozlišču. Zasnova, razlogi in ukazi: `CLAUDE.md`, What is next, korak 9.
+
+| `run_id` | Kaj je | Okolje |
+|---|---|---|
+| `cc18_boost_lr005` | CC18: privzeta XGBoost in LightGBM + `xgboost_lr005_n200`, `xgboost_lr005_n500`, `lightgbm_lr005_n200`, `lightgbm_lr005_n500`; pričakovanih 6480 vrstic | Arnes `~/envs/tabular3.5`, le CPU |
+| `medic3_raw_boost_lr005` | isto na Medic3 (220 razredov); 90 vrstic | Arnes, le CPU |
+| `medic3_160_boost_lr005` | isto na Medic3 (160 razredov); 90 vrstic | Arnes, le CPU |
+
 **Le preverbe (niso rezultati diplome)**
 
 | `run_id` | Kaj je | Okolje |
 |---|---|---|
+| `subset_boost_lr005_local` | pilot dodatnega poskusa (stopnja učenja 0,05) na trojici pred zagonom na Arnesu: privzeta XGBoost in LightGBM + štiri različice | Kremen `tabular3.5` |
 | `subset_v4_local` | RandomForest in XGBoost po popravku "kot iz škatle" na trojici; `diagnostics/audit_defaults.txt` = izpis revizije vseh šestih algoritmov | Kremen `tabular3.5`, RTX 3060 |
 | `subset_xgb_tuned_local` | pilot poskusa uglaševanja (`xgboost_tuned`) na trojici pred zagonom na Arnesu | Kremen `tabular3.5` |
 | `leakage_smoke_local` | tehnični preizkus kode testa uhajanja na naboru sick (nasičen, zato ni v testu): 3 različice × CatBoost, TabPFN-3.5, TabICL × 5 foldov, 45 vrstic, brez napak, iz commita `6444529` | Kremen `tabular3.5`, RTX 3060 |
@@ -80,6 +97,8 @@ Starejši zagoni (`check_refactor_oldenv`, `subset_v2_local`, `subset_v2`) in ar
 | `summary/<metrika>/` | iste tabele in testi za dodatno metriko (`accuracy`, `log_loss`) — `src/summary.py` in `src/stats.py` z `--metric`; nasičenost vedno po ROC-AUC | da |
 | `summary/tuning_*`, `summary/leakage_exploratory*`, `summary/properties_*`, `summary/log_loss/logloss_split*` | analize za besedilo diplome (2026-10-28): poskus uglaševanja (`scripts/analyze_tuning.py`, v `cc18_xgb_tuned`), raziskovalni del testa uhajanja (`scripts/explore_leakage.py`, post hoc, v `cc18_leakage`), prednost temeljnih modelov proti lastnostim naborov (`scripts/analyze_properties.py`, v `cc18_v4/combined`), razčlenitev logaritemske izgube (`scripts/analyze_logloss.py`, v `cc18_v4/combined` in `medic3_160_v2/combined`) | da |
 | `summary/literature_*` | primerjava z objavljenimi rezultati (2026-11-06): naši rezultati na 49 množicah CC18, ki jih objavlja tudi članek o TabPFN v2, skupno in po domenah (`scripts/compare_literature.py`, v `cc18_v4/combined`; vir v `literature/README.md`) | da |
+| `diagnostics/` | dodatne preverbe posameznega zagona, ki jih naredi skript (ne zagon sam), npr. `lightgbm_<različica>_*.csv/.json` iz `scripts/diagnose_lightgbm_medic3.py` — le metrike, nobenih podatkov | da |
+| `PROVENANCE.md`, `sacct.txt` | ročni zapis tega, česar skript ne ve: SLURM opravila, ponovne oddaje, težave | da |
 
 ## `datasets/` — lastnosti podatkovnih množic
 
@@ -98,8 +117,6 @@ so preveč neenotne, objavljene razvrstitve CC18 po domenah nismo našli.
 
 Rezultati drugih avtorjev za primerjavo, izluščeni s skriptom; vir, kontrolna
 vsota in protokol avtorjev so v `literature/README.md`.
-| `diagnostics/` | dodatne preverbe posameznega zagona, ki jih naredi skript (ne zagon sam), npr. `lightgbm_<različica>_*.csv/.json` iz `scripts/diagnose_lightgbm_medic3.py` — le metrike, nobenih podatkov | da |
-| `PROVENANCE.md`, `sacct.txt` | ročni zapis tega, česar skript ne ve: SLURM opravila, ponovne oddaje, težave | da |
 
 Stolpci `results.csv`: `run_id, dataset, dataset_id, algorithm, repeat, fold,
 n_train, n_test, n_features, n_categorical, n_classes, roc_auc, train_time_s,
