@@ -47,7 +47,7 @@ zagona (`sources.json` pove, od kod je kateri algoritem).
 | `cc18_leakage` | test uhajanja na 34 nenasičenih naborih CC18 (36 brez dveh brez številskega atributa), vsak v treh različicah (izvirni, monotona preslikava, preslikava s šumom) × CatBoost, TabPFN-3.5, TabICL × foldi 0–4; 1530 vrstic, brez napak (job `20724058`); **`DESIGN.md` = vnaprej določena zasnova z viri**, `PROVENANCE.md` = potrdila, preverbe in rezultat, `summary/leakage_*` = vnaprej določena analiza, `diagnostics/perturbation_check.csv` = preverba preslikav (le podatki); analiza `scripts/analyze_leakage.py` | Arnes `~/envs/tabular3.5`, H100 |
 | `medic3_160_leakage` | referenca testa uhajanja: Medic3-160 v istih treh različicah, 45 vrstic, brez napak (joba `20724059`, `20724060`; temeljna modela na GPU, CatBoost na CPU particiji) | Arnes, H100 + CPU |
 
-**Dodatni poskus po mentorjevih pripombah: stopnja učenja 0,05 — pripravljen 2026-12-11, še ni oddan**
+**Dodatni poskus po mentorjevih pripombah: stopnja učenja 0,05 — zagon 2026-12-11/12, brez napak**
 
 Mentor je k prvemu osnutku (2026-12-01) zapisal, da so rezultati drevesnih
 modelov sumljivo slabi in da se za veliko razredov priporoča stopnja učenja 0,05
@@ -55,13 +55,15 @@ z 200 do 500 drevesi; z XGBoost (0,05, 200 dreves, globina 6) na Medic3 doseže
 48,37 % točnosti, naš privzeti XGBoost 46,00 %. Štiri stalne nastavitve
 (`config.yaml`, ključ `boost_lr005`; to ni uglaševanje), v istem zagonu še
 privzeta XGBoost in LightGBM kot preverba in časovna primerjava na istem
-vozlišču. Zasnova, razlogi in ukazi: `CLAUDE.md`, What is next, korak 9.
+vozlišču. Zasnova in razlogi: `CLAUDE.md`, What is next, korak 9; potrdila, preverbe
+in rezultati: `PROVENANCE.md` vsakega zagona; `metrics.csv` = točnost in log. izguba.
+Mesto poskusa v diplomi še ni določeno.
 
 | `run_id` | Kaj je | Okolje |
 |---|---|---|
-| `cc18_boost_lr005` | CC18: privzeta XGBoost in LightGBM + `xgboost_lr005_n200`, `xgboost_lr005_n500`, `lightgbm_lr005_n200`, `lightgbm_lr005_n500`; pričakovanih 6480 vrstic | Arnes `~/envs/tabular3.5`, le CPU |
-| `medic3_raw_boost_lr005` | isto na Medic3 (220 razredov); 90 vrstic | Arnes, le CPU |
-| `medic3_160_boost_lr005` | isto na Medic3 (160 razredov); 90 vrstic | Arnes, le CPU |
+| `cc18_boost_lr005` | CC18: privzeta XGBoost in LightGBM + `xgboost_lr005_n200`, `xgboost_lr005_n500`, `lightgbm_lr005_n200`, `lightgbm_lr005_n500`; 6480 vrstic (joba `22446817`, `22446818`) | Arnes `~/envs/tabular3.5`, le CPU |
+| `medic3_raw_boost_lr005` | isto na Medic3 (220 razredov); 90 vrstic (job `22446819`) | Arnes, le CPU |
+| `medic3_160_boost_lr005` | isto na Medic3 (160 razredov); 90 vrstic (job `22446820`) | Arnes, le CPU |
 
 **Le preverbe (niso rezultati diplome)**
 

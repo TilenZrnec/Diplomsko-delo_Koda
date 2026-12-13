@@ -66,7 +66,7 @@ rerun plus the earlier run.
 | `subset_v4_local` | 3 datasets, RF + XGBoost, Kremen: check of the out-of-the-box fix; `diagnostics/audit_defaults.txt` = audit of all six | evidence only, not thesis results |
 | `cc18_leakage` (Arnes H100, job `20724058`, 2026-10-21) | **leakage test**: 34 non-saturated CC18 sets × 3 arms (original, monotone warp, warp + noise) × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1530 rows, 0 errors; `DESIGN.md` = the pre-registered design with sources; `PROVENANCE.md` = receipts, checks, result; `summary/leakage_*` = the pre-registered analysis; `diagnostics/perturbation_check.csv` = data-only check of the arms; `metrics.csv` | thesis results of experiment 3 (with `medic3_160_leakage`) |
 | `medic3_160_leakage` (Arnes, jobs `20724059`/`20724060`, 2026-10-21/22) | leakage-test reference: Medic3-160 × the same 3 arms, 45 rows, 0 errors (FMs on GPU, CatBoost on the CPU partition); `PROVENANCE.md`, `metrics.csv` | reference for `cc18_leakage` |
-| `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only; prepared 2026-12-11, not yet submitted) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows expected), Medic3-220 and Medic3-160 (90 each) | numbers for the mentor's questions; their place in the thesis is decided with him |
+| `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only, jobs `22446817`–`22446820`, 2026-12-11/12, from `96a3d6d`) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows), Medic3-220 and Medic3-160 (90 each), 0 errors; `metrics.csv`, results and checks in each `PROVENANCE.md` | numbers for the mentor's questions; their place in the thesis is decided with him |
 | `subset_xgb_tuned_local` | 3 datasets (credit-g, diabetes, sick), `xgboost_tuned`, Kremen: pilot of the tuning experiment before Arnes | evidence only |
 | `subset_boost_lr005_local` | 3 datasets (credit-g, diabetes, sick), default XGBoost and LightGBM + the four `boost_lr005` variants, Kremen: pilot of step 9 before Arnes | evidence only |
 | `leakage_smoke_local` | sick × 3 arms × CatBoost, TabPFN-3.5, TabICL, Kremen RTX 3060, from `6444529` (clean tree), 45 rows, 0 errors: technical check of the leakage code (sick is saturated, so not in the test) | evidence only |
@@ -1299,8 +1299,9 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      seeing results; report whatever comes out (the limitation is stated
      regardless). The tuning-run training-path check is `git diff f7d8366
      0ad1a88 -- <training path>` (the part-2 commit), no longer against HEAD.
-9. **Learning rate 0.05 for XGBoost and LightGBM (`boost_lr005`) — prepared
-   2026-12-11 (code `48a0088`), not yet submitted.** Trigger: the mentor's
+9. **Learning rate 0.05 for XGBoost and LightGBM (`boost_lr005`) — RUNS DONE
+   2026-12-12 (code `48a0088`, run from `96a3d6d`), analysed 2026-12-13; open:
+   the mentor's decision on its place in the thesis.** Trigger: the mentor's
    review of the first draft. Email 2026-12-01: "sumljivo slabi rezultati
    drevesnih modelov: za mnogo razredov (kot Medic3) se priporoča nižji
    learning rate, recimo 0.05 in več estimatorjev (dreves) - 200 do 500. Jaz
@@ -1391,6 +1392,31 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      comparison with CatBoost, TabPFN-3.5 and TabICL; on Medic3 the 15-fold
      accuracy next to his 48.37 %, and whether LightGBM still collapses. How
      it enters the thesis is decided with the mentor.
+   - **Result (2026-12-13; numbers and tests in each run's `PROVENANCE.md`):**
+     6480 / 90 / 90 rows, 0 errors; default XGBoost identical to the thesis
+     rows on all three, default LightGBM on CC18 too (on Medic3 it collapses in
+     both runs, so not bit-equal). **CC18: the thesis conclusion holds** —
+     TabPFN-3.5 and TabICL significantly better than all four variants under
+     all three metrics; variants against their defaults differ little (ROC-AUC
+     mean Δ +0.0018 XGBoost 200 n.s., +0.0015 XGBoost 500, +0.0005 LightGBM
+     200, −0.0012 LightGBM 500 n.s.; LightGBM 500 has much worse log loss).
+     **Medic3: the order by accuracy changes.** Medic3-220 XGBoost default
+     0.4600 → 0.4813 (200) / 0.4867 (500), CatBoost 0.4824; his 48.37 % is
+     confirmed (our folds 47.84–48.41 % at his setting). Medic3-160 0.4761 →
+     0.4972 / 0.5029, CatBoost 0.4991, TabPFN-3.5 0.4961. With 500 trees
+     XGBoost is significantly the most accurate on both; with 200 it ties with
+     CatBoost and TabPFN-3.5. By ROC-AUC and log loss CatBoost (and TabPFN-3.5
+     on 160) stay significantly better. LightGBM collapses with both variants.
+     Report both tree counts, never only the better one (chosen after seeing
+     the results).
+   - **Cautions:** CC18 training times: medians only (220 stalled fits on 64
+     sets; `ilpd` and `climate-model-simulation-crashes` unusable for default
+     XGBoost). `compute_metrics.py` exits 1 on all three runs: 26 LightGBM
+     variant fits exceed the 0.001 ROC-AUC tolerance because saturated
+     probabilities tie in float32; `results.csv` holds the correct ROC-AUC.
+   - **Still to do:** put the analysis into `scripts/` before any number enters
+     the thesis (2026-12-13 it ran as a scratch script); predictions from the
+     USB drive to Kremen (user); decision with the mentor.
 
 ## FRI methodology requirements (official diploma guidelines)
 Writing/citation rules live in the thesis repo's `CLAUDE.md`
