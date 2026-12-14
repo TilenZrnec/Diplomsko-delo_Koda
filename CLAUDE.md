@@ -287,6 +287,10 @@ while its predictions are on the machine.
   experiment: checks, tuned vs default, 7-algorithm table with Wilcoxon + Holm,
   winners, grid edges, cost → `cc18_xgb_tuned/summary/tuning_*`; reproduces every
   number of its PROVENANCE.md, which came from scratch scripts),
+  `analyze_boost_lr005.py [--only <run>]` (added 2026-12-14, step 9: checks,
+  each learning-rate-0.05 variant vs its default and, put in its place, vs the
+  other thesis algorithms, with the tests of `src/stats.py`; exploratory parts
+  labelled as such → `summary/boost_*` in all three `*_boost_lr005` runs),
   `explore_leakage.py` (post hoc, NOT the pre-registered test: lead over CatBoost
   per arm, Spearman, accuracy/log-loss deltas → `cc18_leakage/summary/
   leakage_exploratory*`), `describe_datasets.py --dataset-set X` (dataset
@@ -1392,7 +1396,8 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      comparison with CatBoost, TabPFN-3.5 and TabICL; on Medic3 the 15-fold
      accuracy next to his 48.37 %, and whether LightGBM still collapses. How
      it enters the thesis is decided with the mentor.
-   - **Result (2026-12-13; numbers and tests in each run's `PROVENANCE.md`):**
+   - **Result (2026-12-13, reproduced by `scripts/analyze_boost_lr005.py`
+     2026-12-14; every number in each run's `summary/boost_report.txt`):**
      6480 / 90 / 90 rows, 0 errors; default XGBoost identical to the thesis
      rows on all three, default LightGBM on CC18 too (on Medic3 it collapses in
      both runs, so not bit-equal). **CC18: the thesis conclusion holds** —
@@ -1401,22 +1406,31 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      mean Δ +0.0018 XGBoost 200 n.s., +0.0015 XGBoost 500, +0.0005 LightGBM
      200, −0.0012 LightGBM 500 n.s.; LightGBM 500 has much worse log loss).
      **Medic3: the order by accuracy changes.** Medic3-220 XGBoost default
-     0.4600 → 0.4813 (200) / 0.4867 (500), CatBoost 0.4824; his 48.37 % is
-     confirmed (our folds 47.84–48.41 % at his setting). Medic3-160 0.4761 →
+     0.4600 → 0.4813 (200) / 0.4867 (500), CatBoost 0.4824; his 48.37 % lies
+     inside our fold range at his setting (47.84–48.41 %, 3 of 15 folds reach it). Medic3-160 0.4761 →
      0.4972 / 0.5029, CatBoost 0.4991, TabPFN-3.5 0.4961. With 500 trees
      XGBoost is significantly the most accurate on both; with 200 it ties with
      CatBoost and TabPFN-3.5. By ROC-AUC and log loss CatBoost (and TabPFN-3.5
      on 160) stay significantly better. LightGBM collapses with both variants.
      Report both tree counts, never only the better one (chosen after seeing
      the results).
-   - **Cautions:** CC18 training times: medians only (220 stalled fits on 64
-     sets; `ilpd` and `climate-model-simulation-crashes` unusable for default
+   - **Exploratory (not planned, label it so):** on the 37 non-saturated CC18
+     sets XGBoost gains +0.0048 (200, better on 28) / +0.0031 (500); on the 17
+     sets with ≥ 10 classes (13 of them saturated) XGBoost 200 is less accurate
+     than its default on 15, XGBoost 500 better on 9 — "many classes" alone is
+     no reason for 200 trees at 0.05; on the 68 shared sets the fixed settings
+     gain +0.0021 / +0.0015, tuning +0.0083.
+   - **Thesis passages it touches** (if it goes in): `sec:rez-medic3` ("po
+     točnosti ... najboljši CatBoost" holds for defaults only), `sec:disk-medic3`
+     (LightGBM also fails at 0.05, so not only a default-settings problem),
+     `sec:sklep` item 2 and the practical advice. CC18 conclusions unchanged.
+   - **Cautions:** CC18 training times: medians only (220 stalled fits, > 10×
+     the fastest and > 1 s, on 64 sets; `ilpd` and `climate-model-simulation-crashes` unusable for default
      XGBoost). `compute_metrics.py` exits 1 on all three runs: 26 LightGBM
      variant fits exceed the 0.001 ROC-AUC tolerance because saturated
      probabilities tie in float32; `results.csv` holds the correct ROC-AUC.
-   - **Still to do:** put the analysis into `scripts/` before any number enters
-     the thesis (2026-12-13 it ran as a scratch script); predictions from the
-     USB drive to Kremen (user); decision with the mentor.
+   - **Still to do:** predictions from the USB drive to Kremen (user); decision
+     with the mentor; then the thesis tables through `generiraj_rezultate.py`.
 
 ## FRI methodology requirements (official diploma guidelines)
 Writing/citation rules live in the thesis repo's `CLAUDE.md`

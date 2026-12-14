@@ -39,7 +39,7 @@ Wilcoxonov test predznačenih rangov, Holm čez štiri različice.
 | ROC-AUC | XGBoost 500 | +0.0015 | +0.0002 | 47 / 25 | **0.0021** |
 | ROC-AUC | LightGBM 200 | +0.0005 | +0.0001 | 53 / 19 | **0.0003** |
 | ROC-AUC | LightGBM 500 | −0.0012 | +0.0000 | 41 / 31 | 0.81 |
-| točnost | XGBoost 200 | −0.0025 | −0.0017 | 28 / 43 | 0.061 |
+| točnost | XGBoost 200 | −0.0025 | −0.0017 | 28 / 43 | 0.062 |
 | točnost | XGBoost 500 | +0.0012 | +0.0004 | 40 / 32 | 0.11 |
 | točnost | LightGBM 200 | +0.0004 | +0.0001 | 40 / 30 | 0.22 |
 | točnost | LightGBM 500 | +0.0026 | +0.0011 | 49 / 23 | **0.012** |
@@ -54,9 +54,21 @@ Proti ostalim algoritmom iz `cc18_v4/combined`:
   merah** (p ≤ 4,3e-11 brez popravka). Različica je boljša od TabPFN-3.5 na največ 3
   in od TabICL na največ 6 od 72 naborov.
 - CatBoost je značilno boljši od vseh štirih po ROC-AUC in log. izgubi; po točnosti
-  od treh, proti LightGBM 500 pa razlika ni značilna (p = 0,33).
-- Če različice zamenjajo privzeta algoritma, je vrstni red po ROC-AUC enak kot v
-  diplomi; spremeni se le spodnji del lestvice pri točnosti in log. izgubi.
+  od treh, proti LightGBM 500 pa razlika ni značilna (p_Holm = 0,51).
+- Če različici z istim številom dreves zamenjata oba privzeta algoritma, je vrstni red po
+  povprečnem rangu pri ROC-AUC in log. izgubi enak kot v diplomi; pri točnosti z 200
+  drevesi naključni gozd prehiti XGBoost, s 500 drevesi je vrstni red enak.
+
+Raziskovalno (ni bilo v načrtu):
+
+- Na 37 nenasičenih naborih je dobiček XGBoosta po ROC-AUC večji: +0,0048 (200, boljši na
+  28) in +0,0031 (500, boljši na 29). Zaostanek za TabPFN-3.5 se s tem zmanjša z 0,0361
+  na 0,0313 oziroma 0,0331.
+- Na 17 naborih z vsaj 10 razredi je XGBoost z 200 drevesi po točnosti slabši od
+  privzetega na 15, s 500 drevesi boljši na 9 in slabši na 8. Trinajst od teh 17 naborov je
+  nasičenih.
+- Na 68 skupnih naborih stalna nastavitev prinese +0,0021 (200) oziroma +0,0015 (500)
+  ROC-AUC, uglaševanje (`cc18_xgb_tuned`) +0,0083.
 
 ## Časi: uporabne so le mediane
 
@@ -64,8 +76,8 @@ Razmerje časa učenja proti privzetemu (mediana po naborih): XGBoost 2,1× (200
 4,7× (500), LightGBM 1,9× in 4,0×.
 
 **Opozorilo:** 220 od 6480 učenj na 64 naborih je trajalo več kot desetkrat dlje od
-najhitrejšega učenja istega algoritma na istem naboru (do 1087 s namesto manj kot
-nekaj sekund; v `cc18_v4/combined` je takih 14). Vsa so nastala 2026-12-11 med 14:52
+najhitrejšega učenja istega algoritma na istem naboru in hkrati več kot 1 s (do 1087 s;
+v `cc18_v4/combined` je takih 14 od 2160 učenj XGBoosta in LightGBM). Vsa so nastala 2026-12-11 med 14:52
 in 16:17. Vzroka nismo raziskali. Posledici: povprečij in vsot časov tega zagona ne
 uporabljamo, pri `ilpd` in `climate-model-simulation-crashes` pa je pokvarjena tudi
 mediana privzetega XGBoosta (57 s in 28 s namesto 0,03 s). Rezultatov to ne spremeni.
@@ -74,10 +86,11 @@ vozliščih, zato njihovi časi niso primerjava na istem vozlišču.
 
 ## Izvor številk
 
-Analiza je narejena 2026-12-13 iz `results.csv` in `metrics.csv` tega zagona in
-`cc18_v4/combined` s funkcijo `holm` iz `src/stats.py` in `scipy.stats.wilcoxon`, z
-začasnim skriptom, ki **ni v repozitoriju**. Preden gre katera od številk v diplomo, je
-treba analizo dodati kot skript v `scripts/`.
+Številke izpiše `scripts/analyze_boost_lr005.py` (2026-12-14) v `summary/boost_report.txt` in
+`summary/boost_*.csv`, z istimi testi kot v diplomi (`src/stats.py`). Prva analiza
+(2026-12-13) je bila narejena z začasnim skriptom; skript jo ponovi, popravljeni so bili
+dve p-vrednosti pri točnosti (en izenačen nabor, zdaj kot v diplomi `zsplit`), stavek o
+vrstnem redu in opis zastalih učenj.
 
 ## Napovedi
 

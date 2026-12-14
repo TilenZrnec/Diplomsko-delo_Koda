@@ -54,10 +54,11 @@ v katerih različica zamenja privzeti XGBoost.
 
 ## Izvor številk
 
-Analiza je narejena 2026-12-13 iz `results.csv` in `metrics.csv` tega zagona in zgoraj
-navedenega `combined/`, s funkcijama `corrected_resampled_ttest` in `holm` iz
-`src/stats.py`, z začasnim skriptom, ki **ni v repozitoriju**. Preden gre katera od
-številk v diplomo, je treba analizo dodati kot skript v `scripts/`.
+Številke izpiše `scripts/analyze_boost_lr005.py` (2026-12-14) v `summary/boost_report.txt` in
+`summary/boost_*.csv`, z istimi testi kot v diplomi (`src/stats.py`). Prva analiza
+(2026-12-13) je bila narejena z začasnim skriptom; skript jo ponovi brez razlik. Privzeti
+LightGBM je v tabeli zgoraj iz tega zagona, v `boost_overall.csv` pa iz reference (številka
+v diplomi); ker propade, se malenkost razlikujeta.
 
 ## Napovedi
 

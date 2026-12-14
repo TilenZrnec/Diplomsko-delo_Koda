@@ -1,0 +1,108 @@
+Stopnja učenja 0,05: results/runs/cc18_boost_lr005 proti results/runs/cc18_v4/combined
+  vrstic 6480 (pričakovanih 6480 = 72 x 6 x 15), podvojenih 0, neuspelih 0, commit 96a3d6d
+  parametri vseh različic enaki config.yaml: True
+  isti nabori in foldi kot v referenci: True
+  XGBoost (privzeti) proti referenci: enakih 1080 od 1080, največja razlika ROC-AUC 0.0e+00
+  LightGBM (privzeti) proti referenci: enakih 1080 od 1080, največja razlika ROC-AUC 0.0e+00
+
+== ROC-AUC ==
+  različica proti svojemu privzetemu algoritmu, vsi (72):
+    XGBoost 0,05/200   dobiček povp. +0.0018, mediana -0.0000, boljša/slabša 34/38, p_Holm 0.45
+    XGBoost 0,05/500   dobiček povp. +0.0015, mediana +0.0002, boljša/slabša 47/25, p_Holm 0.0021 *
+    LightGBM 0,05/200  dobiček povp. +0.0005, mediana +0.0001, boljša/slabša 53/19, p_Holm 0.0003 *
+    LightGBM 0,05/500  dobiček povp. -0.0012, mediana +0.0000, boljša/slabša 41/31, p_Holm 0.81
+  različica proti svojemu privzetemu algoritmu, nenasičeni (37):
+    XGBoost 0,05/200   dobiček povp. +0.0048, mediana +0.0030, boljša/slabša 28/9, p_Holm 0.011 *
+    XGBoost 0,05/500   dobiček povp. +0.0031, mediana +0.0025, boljša/slabša 29/8, p_Holm 0.00026 *
+    LightGBM 0,05/200  dobiček povp. +0.0008, mediana +0.0005, boljša/slabša 28/9, p_Holm 0.014 *
+    LightGBM 0,05/500  dobiček povp. -0.0032, mediana -0.0024, boljša/slabša 13/24, p_Holm 0.057
+  različica namesto privzetega algoritma v tabeli diplome (15 parov, Holm):
+    XGBoost 0,05/200: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 3:69 p_Holm 3.1e-11 *; CatBoost 7:65 p_Holm 3.1e-09 *; LightGBM (privzeti) 30:42 p_Holm 0.68; Naključni gozd 45:27 p_Holm 0.13
+    XGBoost 0,05/500: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 4:68 p_Holm 8e-11 *; CatBoost 17:55 p_Holm 5.7e-06 *; LightGBM (privzeti) 34:38 p_Holm 0.8; Naključni gozd 45:27 p_Holm 0.1
+    LightGBM 0,05/200: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 3:69 p_Holm 3.5e-11 *; CatBoost 14:58 p_Holm 3.3e-06 *; XGBoost (privzeti) 49:23 p_Holm 0.0093 *; Naključni gozd 51:21 p_Holm 0.041 *
+    LightGBM 0,05/500: TabPFN-3.5 2:70 p_Holm 4.2e-12 *; TabICL 5:67 p_Holm 2e-10 *; CatBoost 22:50 p_Holm 0.0012 *; XGBoost (privzeti) 52:20 p_Holm 0.017 *; Naključni gozd 49:23 p_Holm 0.23
+  vrstni red po povprečnem rangu (povprečje metrike / rang):
+    diploma: TabPFN-3.5 0.9416 / 1.42, TabICL 0.9391 / 1.86, CatBoost 0.9283 / 3.39, LightGBM (privzeti) 0.9222 / 4.47, XGBoost (privzeti) 0.9208 / 4.67, Naključni gozd 0.9184 / 5.19
+    zamenjana_200: TabPFN-3.5 0.9416 / 1.42, TabICL 0.9391 / 1.86, CatBoost 0.9283 / 3.26, LightGBM 0,05/200 0.9226 / 4.42, XGBoost 0,05/200 0.9226 / 4.85, Naključni gozd 0.9184 / 5.19
+    zamenjana_500: TabPFN-3.5 0.9416 / 1.43, TabICL 0.9391 / 1.90, CatBoost 0.9283 / 3.51, LightGBM 0,05/500 0.9210 / 4.33, XGBoost 0,05/500 0.9223 / 4.65, Naključni gozd 0.9184 / 5.17
+    vseh_deset: TabPFN-3.5 0.9416 / 1.49, TabICL 0.9391 / 2.07, CatBoost 0.9283 / 4.22, LightGBM 0,05/500 0.9210 / 5.94, LightGBM 0,05/200 0.9226 / 5.97, XGBoost 0,05/500 0.9223 / 6.47, LightGBM (privzeti) 0.9222 / 6.67, XGBoost 0,05/200 0.9226 / 7.14, XGBoost (privzeti) 0.9208 / 7.19, Naključni gozd 0.9184 / 7.83
+
+== točnost ==
+  različica proti svojemu privzetemu algoritmu, vsi (72):
+    XGBoost 0,05/200   dobiček povp. -0.0025, mediana -0.0017, boljša/slabša 28/43, p_Holm 0.062
+    XGBoost 0,05/500   dobiček povp. +0.0012, mediana +0.0004, boljša/slabša 40/32, p_Holm 0.11
+    LightGBM 0,05/200  dobiček povp. +0.0004, mediana +0.0001, boljša/slabša 40/30, p_Holm 0.22
+    LightGBM 0,05/500  dobiček povp. +0.0026, mediana +0.0011, boljša/slabša 49/23, p_Holm 0.012 *
+  različica proti svojemu privzetemu algoritmu, nenasičeni (37):
+    XGBoost 0,05/200   dobiček povp. +0.0001, mediana +0.0013, boljša/slabša 22/14, p_Holm 0.95
+    XGBoost 0,05/500   dobiček povp. +0.0024, mediana +0.0019, boljša/slabša 26/11, p_Holm 0.013 *
+    LightGBM 0,05/200  dobiček povp. +0.0005, mediana +0.0004, boljša/slabša 23/13, p_Holm 0.41
+    LightGBM 0,05/500  dobiček povp. +0.0018, mediana +0.0007, boljša/slabša 21/16, p_Holm 0.95
+  različica namesto privzetega algoritma v tabeli diplome (15 parov, Holm):
+    XGBoost 0,05/200: TabPFN-3.5 2:70 p_Holm 3.5e-12 *; TabICL 4:68 p_Holm 1.8e-11 *; CatBoost 11:61 p_Holm 1.3e-08 *; LightGBM (privzeti) 19:52 p_Holm 0.0001 *; Naključni gozd 33:39 p_Holm 0.92
+    XGBoost 0,05/500: TabPFN-3.5 3:69 p_Holm 4.5e-12 *; TabICL 5:66 p_Holm 4.5e-11 *; CatBoost 20:52 p_Holm 0.0003 *; LightGBM (privzeti) 33:39 p_Holm 0.43; Naključni gozd 44:28 p_Holm 0.15
+    LightGBM 0,05/200: TabPFN-3.5 2:70 p_Holm 5.6e-12 *; TabICL 4:68 p_Holm 2.4e-11 *; CatBoost 23:49 p_Holm 0.00055 *; XGBoost (privzeti) 49:22 p_Holm 0.001 *; Naključni gozd 46:26 p_Holm 0.039 *
+    LightGBM 0,05/500: TabPFN-3.5 3:69 p_Holm 1.1e-11 *; TabICL 6:66 p_Holm 3.9e-10 *; CatBoost 33:38 p_Holm 0.51; XGBoost (privzeti) 54:18 p_Holm 3e-05 *; Naključni gozd 47:25 p_Holm 0.0073 *
+  vrstni red po povprečnem rangu (povprečje metrike / rang):
+    diploma: TabPFN-3.5 0.8959 / 1.43, TabICL 0.8911 / 1.99, CatBoost 0.8716 / 3.66, LightGBM (privzeti) 0.8652 / 4.31, XGBoost (privzeti) 0.8646 / 4.78, Naključni gozd 0.8599 / 4.83
+    zamenjana_200: TabPFN-3.5 0.8959 / 1.43, TabICL 0.8911 / 1.97, CatBoost 0.8716 / 3.57, LightGBM 0,05/200 0.8656 / 4.21, Naključni gozd 0.8599 / 4.77, XGBoost 0,05/200 0.8621 / 5.06
+    zamenjana_500: TabPFN-3.5 0.8959 / 1.46, TabICL 0.8911 / 2.01, CatBoost 0.8716 / 3.84, LightGBM 0,05/500 0.8678 / 4.09, XGBoost 0,05/500 0.8658 / 4.66, Naključni gozd 0.8599 / 4.94
+    vseh_deset: TabPFN-3.5 0.8959 / 1.57, TabICL 0.8911 / 2.26, CatBoost 0.8716 / 4.88, LightGBM 0,05/500 0.8678 / 5.30, LightGBM 0,05/200 0.8656 / 6.03, LightGBM (privzeti) 0.8652 / 6.28, XGBoost 0,05/500 0.8658 / 6.53, XGBoost (privzeti) 0.8646 / 7.17, Naključni gozd 0.8599 / 7.19, XGBoost 0,05/200 0.8621 / 7.79
+
+== logaritemska izguba ==
+  različica proti svojemu privzetemu algoritmu, vsi (72):
+    XGBoost 0,05/200   dobiček povp. +0.0326, mediana +0.0066, boljša/slabša 42/30, p_Holm 0.017 *
+    XGBoost 0,05/500   dobiček povp. +0.0156, mediana +0.0079, boljša/slabša 54/18, p_Holm 3.4e-07 *
+    LightGBM 0,05/200  dobiček povp. +0.0027, mediana +0.0011, boljša/slabša 54/18, p_Holm 1.4e-05 *
+    LightGBM 0,05/500  dobiček povp. -0.0906, mediana -0.0396, boljša/slabša 20/52, p_Holm 6.5e-06 *
+  različica proti svojemu privzetemu algoritmu, nenasičeni (37):
+    XGBoost 0,05/200   dobiček povp. +0.0788, mediana +0.0572, boljša/slabša 33/4, p_Holm 8.2e-06 *
+    XGBoost 0,05/500   dobiček povp. +0.0286, mediana +0.0221, boljša/slabša 36/1, p_Holm 1.5e-08 *
+    LightGBM 0,05/200  dobiček povp. +0.0030, mediana +0.0019, boljša/slabša 29/8, p_Holm 0.0005 *
+    LightGBM 0,05/500  dobiček povp. -0.1683, mediana -0.1320, boljša/slabša 4/33, p_Holm 2.9e-07 *
+  različica namesto privzetega algoritma v tabeli diplome (15 parov, Holm):
+    XGBoost 0,05/200: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 3:69 p_Holm 4.8e-12 *; CatBoost 9:63 p_Holm 1.6e-09 *; LightGBM (privzeti) 41:31 p_Holm 0.089; Naključni gozd 62:10 p_Holm 1.4e-08 *
+    XGBoost 0,05/500: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 3:69 p_Holm 3.2e-12 *; CatBoost 14:58 p_Holm 1.1e-07 *; LightGBM (privzeti) 44:28 p_Holm 0.052; Naključni gozd 59:13 p_Holm 1.8e-06 *
+    LightGBM 0,05/200: TabPFN-3.5 1:71 p_Holm 2.5e-12 *; TabICL 3:69 p_Holm 3.4e-12 *; CatBoost 12:60 p_Holm 3.8e-08 *; XGBoost (privzeti) 37:35 p_Holm 0.52; Naključni gozd 49:23 p_Holm 0.00012 *
+    LightGBM 0,05/500: TabPFN-3.5 2:70 p_Holm 4.3e-12 *; TabICL 4:68 p_Holm 6.1e-12 *; CatBoost 19:53 p_Holm 5.7e-08 *; XGBoost (privzeti) 23:49 p_Holm 0.0002 *; Naključni gozd 43:29 p_Holm 0.5
+  vrstni red po povprečnem rangu (povprečje metrike / rang):
+    diploma: TabPFN-3.5 0.2417 / 1.35, TabICL 0.2499 / 1.86, CatBoost 0.3123 / 3.36, XGBoost (privzeti) 0.3807 / 4.43, LightGBM (privzeti) 0.3709 / 4.58, Naključni gozd 0.5144 / 5.42
+    zamenjana_200: TabPFN-3.5 0.2417 / 1.33, TabICL 0.2499 / 1.88, CatBoost 0.3123 / 3.26, XGBoost 0,05/200 0.3482 / 4.43, LightGBM 0,05/200 0.3682 / 4.62, Naključni gozd 0.5144 / 5.47
+    zamenjana_500: TabPFN-3.5 0.2417 / 1.35, TabICL 0.2499 / 1.89, CatBoost 0.3123 / 3.43, XGBoost 0,05/500 0.3652 / 4.22, LightGBM 0,05/500 0.4615 / 4.76, Naključni gozd 0.5144 / 5.35
+    vseh_deset: TabPFN-3.5 0.2417 / 1.42, TabICL 0.2499 / 2.04, CatBoost 0.3123 / 4.11, XGBoost 0,05/500 0.3652 / 5.83, XGBoost 0,05/200 0.3482 / 6.10, LightGBM 0,05/200 0.3682 / 6.19, XGBoost (privzeti) 0.3807 / 6.60, LightGBM (privzeti) 0.3709 / 6.79, LightGBM 0,05/500 0.4615 / 7.54, Naključni gozd 0.5144 / 8.38
+
+== raziskovalno (ni bilo v načrtu) ==
+  dobiček proti številu razredov:
+    ROC-AUC, XGBoost 0,05/200: 2 razreda (35) +0.0049 24/11; 3 do 9 razredov (20) -0.0017 6/14; 10 ali več razredov (17) -0.0004 4/13; Spearman -0.32 (p = 0.0065)
+    ROC-AUC, XGBoost 0,05/500: 2 razreda (35) +0.0027 22/13; 3 do 9 razredov (20) +0.0002 11/9; 10 ali več razredov (17) +0.0007 14/3; Spearman -0.16 (p = 0.17)
+    ROC-AUC, LightGBM 0,05/200: 2 razreda (35) +0.0005 24/11; 3 do 9 razredov (20) +0.0004 15/5; 10 ali več razredov (17) +0.0003 14/3; Spearman -0.11 (p = 0.37)
+    ROC-AUC, LightGBM 0,05/500: 2 razreda (35) -0.0033 14/21; 3 do 9 razredov (20) +0.0011 13/7; 10 ali več razredov (17) +0.0005 14/3; Spearman +0.14 (p = 0.25)
+    točnost, XGBoost 0,05/200: 2 razreda (35) +0.0005 22/12; 3 do 9 razredov (20) -0.0045 4/16; 10 ali več razredov (17) -0.0063 2/15; Spearman -0.46 (p = 5.1e-05)
+    točnost, XGBoost 0,05/500: 2 razreda (35) +0.0021 25/10; 3 do 9 razredov (20) -0.0009 6/14; 10 ali več razredov (17) +0.0018 9/8; Spearman -0.27 (p = 0.022)
+    točnost, LightGBM 0,05/200: 2 razreda (35) -0.0001 17/17; 3 do 9 razredov (20) +0.0004 11/8; 10 ali več razredov (17) +0.0015 12/5; Spearman +0.12 (p = 0.31)
+    točnost, LightGBM 0,05/500: 2 razreda (35) +0.0000 19/16; 3 do 9 razredov (20) +0.0038 15/5; 10 ali več razredov (17) +0.0065 15/2; Spearman +0.32 (p = 0.0066)
+    logaritemska izguba, XGBoost 0,05/200: 2 razreda (35) +0.0435 27/8; 3 do 9 razredov (20) +0.0459 11/9; 10 ali več razredov (17) -0.0057 4/13; Spearman -0.36 (p = 0.0018)
+    logaritemska izguba, XGBoost 0,05/500: 2 razreda (35) +0.0171 30/5; 3 do 9 razredov (20) +0.0149 14/6; 10 ali več razredov (17) +0.0133 10/7; Spearman -0.14 (p = 0.25)
+    logaritemska izguba, LightGBM 0,05/200: 2 razreda (35) +0.0011 26/9; 3 do 9 razredov (20) +0.0023 14/6; 10 ali več razredov (17) +0.0065 14/3; Spearman +0.23 (p = 0.048)
+    logaritemska izguba, LightGBM 0,05/500: 2 razreda (35) -0.0944 5/30; 3 do 9 razredov (20) -0.1104 8/12; 10 ali več razredov (17) -0.0596 7/10; Spearman +0.25 (p = 0.034)
+  500 proti 200 drevesom (dobiček 500):
+    ROC-AUC, xgboost: povp. -0.0003, mediana +0.0001, boljše/slabše 43/29, p = 0.67
+    ROC-AUC, lightgbm: povp. -0.0016, mediana +0.0000, boljše/slabše 37/35, p = 0.15
+    točnost, xgboost: povp. +0.0037, mediana +0.0019, boljše/slabše 50/22, p = 3.6e-05
+    točnost, lightgbm: povp. +0.0022, mediana +0.0008, boljše/slabše 47/25, p = 0.0036
+    logaritemska izguba, xgboost: povp. -0.0170, mediana -0.0022, boljše/slabše 33/39, p = 0.15
+    logaritemska izguba, lightgbm: povp. -0.0933, mediana -0.0398, boljše/slabše 19/53, p = 5.4e-07
+  XGBoost 0,05/200, ROC-AUC: največji dobički kc2 +0.0258, blood-transfusion-service-center +0.0219, jm1 +0.0218, cmc +0.0216; največje izgube connect-4 -0.0252, electricity -0.0214, GesturePhaseSegmentationProcessed -0.0172, balance-scale -0.0122
+  proti uglašenemu XGBoost (cc18_xgb_tuned) na 68 skupnih naborih:
+    ROC-AUC: privzeti 0.9177; XGBoost 0,05/200 0.9198 (dobiček +0.0021, uglašeni boljši na 64, p = 6.5e-11); XGBoost 0,05/500 0.9192 (dobiček +0.0015, uglašeni boljši na 58, p = 1.2e-08); XGBoost (uglašeni) 0.9260 (dobiček +0.0083)
+    točnost: privzeti 0.8664; XGBoost 0,05/200 0.8646 (dobiček -0.0017, uglašeni boljši na 55, p = 2.8e-09); XGBoost 0,05/500 0.8671 (dobiček +0.0007, uglašeni boljši na 53, p = 5.7e-07); XGBoost (uglašeni) 0.8731 (dobiček +0.0068)
+    logaritemska izguba: privzeti 0.3745; XGBoost 0,05/200 0.3356 (dobiček +0.0389, uglašeni boljši na 56, p = 2.3e-09); XGBoost 0,05/500 0.3594 (dobiček +0.0151, uglašeni boljši na 60, p = 2.7e-11); XGBoost (uglašeni) 0.3016 (dobiček +0.0729)
+
+== časi učenja (le mediane; foldi istega nabora na istem vozlišču, razen velikih) ==
+  zagon: zastalih učenj (več kot 10x najhitrejše istega algoritma na istem naboru in več kot 1 s) 220 od 6480, na 64 naborih, najdaljše 1087 s, zapisana 2026-12-11T14:52:36+01:00 do 2026-12-11T16:16:42+01:00
+  referenca: zastalih učenj (več kot 10x najhitrejše istega algoritma na istem naboru in več kot 1 s) 14 od 2160, na 14 naborih, najdaljše 1 s, zapisana 2026-10-15T01:06:48+02:00 do 2026-10-15T01:24:13+02:00
+  neuporabna mediana privzetega algoritma (proti referenci): climate-model-simulation-crashes / xgboost 28 s namesto 0.03 s, ilpd / xgboost 57 s namesto 0.03 s
+  XGBoost 0,05/200 proti privzetemu: mediana razmerij 2.1 (IQR 2.0-2.5, 70 naborov)
+  XGBoost 0,05/500 proti privzetemu: mediana razmerij 4.7 (IQR 4.3-5.0, 70 naborov)
+  LightGBM 0,05/200 proti privzetemu: mediana razmerij 1.9 (IQR 1.8-2.0, 72 naborov)
+  LightGBM 0,05/500 proti privzetemu: mediana razmerij 4.0 (IQR 2.9-4.5, 72 naborov)

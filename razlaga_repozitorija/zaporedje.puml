@@ -450,6 +450,7 @@ participant "src/metrics.py" as METF
 participant "scripts/analyze_leakage.py" as LEAK
 participant "scripts/explore_leakage.py" as LEAKX
 participant "scripts/analyze_tuning.py" as TUNE
+participant "scripts/analyze_boost_lr005.py" as BOOST
 participant "scripts/describe_datasets.py" as DESC
 participant "scripts/analyze_properties.py" as PROP
 participant "scripts/extract_hollmann2025.py" as LITX
@@ -558,6 +559,16 @@ TUNE -> TUNE : preverba: privzeti XGBoost v zagonu = referenca;\nuglašeni proti
 TUNE -> TUNE : zmagovalne nastavitve, robovi mreže,\nnotranja ocena proti testni, cena
 TUNE -> SUMOUT : summary/tuning_*.csv, tuning_report.txt
 deactivate TUNE
+
+== Stopnja učenja 0,05 (boost_lr005): analiza ==
+
+U -> BOOST : python scripts/analyze_boost_lr005.py [~--only <run_id>]
+activate BOOST
+BOOST -> RES : results.csv + metrics.csv treh zagonov *_boost_lr005,\nnjihovih referenc (combined/) in cc18_xgb_tuned
+BOOST -> BOOST : preverbe: vrstice, parametri = config.yaml, isti foldi,\nprivzeta XGBoost in LightGBM = referenca
+BOOST -> STAT : isti testi kot v diplomi: wilcoxon_holm(), holm() (CC18),\nsingle_dataset_tests(), corrected_resampled_ttest() (Medic3)
+BOOST -> SUMOUT : summary/boost_*.csv, boost_report.txt (v vsakem od treh zagonov)
+deactivate BOOST
 
 == Lastnosti naborov in odvisnost rezultatov od njih ==
 
