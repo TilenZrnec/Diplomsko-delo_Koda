@@ -51,7 +51,7 @@ def build_table(manifest):
         "\\begin{table}[htbp]",
         "\\centering",
         "\\caption{Uporabljeni algoritmi, implementacije in pripete različice knjižnic. Pri temeljnih "
-        "modelih je pod paketom navedena še datoteka z utežmi, saj različica paketa modela ne določa.}",
+        "modelih je pod razredom navedena še datoteka z utežmi, saj različica paketa modela ne določa.}",
         "\\label{tab:razlicice}",
         "\\small",
         "\\begin{tabular}{llll}",
@@ -62,14 +62,16 @@ def build_table(manifest):
     # Pri temeljnih modelih različica paketa ne pove, katere uteži so tekle (tabpfn
     # 9 zna naložiti TabPFN-3 ali TabPFN-3.5), zato dodamo ime kontrolne točke iz
     # manifesta. Starejši manifesti (pred 2026-10-05) tega ključa nimajo. Ime je
-    # v svoji vrstici čez tri stolpce: v stolpcu Različica bi bila tabela širša od
+    # v svoji vrstici: oznaka »uteži« v stolpcu Knjižnica, ime datoteke pa se
+    # začne v stolpcu Razred, pod razredom (mentor, 2026-12) in sega še čez
+    # stolpec Različica — samo v stolpcu Različica bi bila tabela širša od
     # besedila (z 12-točkovno pisavo za ~166 pt).
     checkpoints = manifest.get("model_checkpoints", {})
     for key, algo, package, cls in ROWS:
         version = versions.get(package.lower(), "?")
         lines.append(f"{algo} & {package} & \\texttt{{{cls.replace('_', '_')}}} & {version} \\\\")
         if checkpoints.get(key):
-            lines.append(f" & \\multicolumn{{3}}{{l}}{{uteži \\texttt{{{_checkpoint_label(checkpoints[key])}}}}} \\\\")
+            lines.append(f" & uteži & \\multicolumn{{2}}{{l}}{{\\texttt{{{_checkpoint_label(checkpoints[key])}}}}} \\\\")
     lines += ["\\hline"]
     lines.append(f"Python & -- & -- & {manifest.get('python', '?')} \\\\")
     torch_v = manifest.get("torch") or versions.get("torch", "?")
