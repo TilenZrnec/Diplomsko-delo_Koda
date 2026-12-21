@@ -60,7 +60,7 @@ U -> GENL : python scripts/gen_leakage_ids.py ~--check (enkrat, 2026-10-21)
 activate GENL
 GENL -> CFGPY : load_config() - razdelek leakage;\ndataset_specs(cc18_tuning), dataset_specs(medic3_160)
 GENL -> DATA : load_dataset(spec) - šteje številske atribute;\nz ~--check naloži vse tri različice (_perturb) in preveri\nfolde, vezi, vzorec NaN (le podatki, brez modelov)
-GENL -> IDS : cc18_leakage.json (34 naborov x 3 različice),\nmedic3_160_leakage.json, leakage_smoke.json
+GENL -> IDS : cc18_leakage.json (34 naborov x 3 različice),\nmedic3_160_leakage.json, leakage_smoke.json,\ncc18_leakage_ext.json (razširitev 2026-12-21: 30 naborov x 3)
 deactivate GENL
 note right of GENL
   Test uhajanja: original, monotone (kubični koren

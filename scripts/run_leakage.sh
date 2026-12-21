@@ -30,6 +30,12 @@
 #        DATASET_SET=medic3_160_leakage ALGORITHMS="tabpfn tabicl" RUN_ID=medic3_160_leakage \
 #            sbatch --array=0 --mem=160G scripts/run_leakage.sh
 #   c) Medic3-160, CatBoost (brez GPU): scripts/run_leakage_cpu.sh
+#   d) Razširitev 2026-12-21 (results/runs/cc18_leakage_ext/DESIGN.md): 30 ostalih
+#      naborov CC18; indeksi 26-28 = mnist_784, Devnagari-Script, Fashion-MNIST,
+#      29 = CIFAR_10 (TabICL ~394 GiB RAM -> vozlišče SXM):
+#        ALLOW_SPARSE_ARRAY=1 DATASET_SET=cc18_leakage_ext RUN_ID=cc18_leakage_ext sbatch --array=0-25%4 scripts/run_leakage.sh
+#        ALLOW_SPARSE_ARRAY=1 DATASET_SET=cc18_leakage_ext RUN_ID=cc18_leakage_ext sbatch --array=26-28 --mem=240G --time=3-00:00:00 scripts/run_leakage.sh
+#        ALLOW_SPARSE_ARRAY=1 DATASET_SET=cc18_leakage_ext RUN_ID=cc18_leakage_ext sbatch --array=29 --constraint=sxm --mem=480G --time=1-00:00:00 scripts/run_leakage.sh
 #
 # Ocena (časi ponovitve 0 iz cc18_v4/combined, H100 in 8 jeder): CC18 skupaj
 # ~1,4 h računanja (CatBoost 0,73 h, TabPFN 0,36 h, TabICL 0,31 h), najdaljši

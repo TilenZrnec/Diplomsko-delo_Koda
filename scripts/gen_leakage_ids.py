@@ -11,6 +11,12 @@ config.yaml (leakage: arms). Ta skript iz razdelka leakage zapiše:
   scripts/medic3_160_leakage.json  - referenčni Medic3-160 v istih treh različicah
   scripts/leakage_smoke.json       - sick v treh različicah (tehnični preizkus;
                                      nasičen, zato ni del testa)
+  scripts/cc18_leakage_ext.json    - razširitev 2026-12-21 (mentor; zasnova v
+                                     results/runs/cc18_leakage_ext/DESIGN.md): vsi
+                                     ostali nabori CC18 (leakage: extension_source_set)
+                                     s številskim atributom - nasičeni in CIFAR_10;
+                                     štirje veliki slikovni nabori (BIG_LAST) so na
+                                     koncu, da dobijo svoj SLURM array z več pomnilnika
 
 Vsak opis je samozadosten (perturbation, noise_sd, perturbation_seed, repeats),
 zato manifest zagona zapiše natanko to, kar je teklo.
@@ -24,9 +30,12 @@ vezi vsakega atributa (rangi enaki); šumna različica premakne rang (ECDF) vred
 results/runs/cc18_leakage/diagnostics/perturbation_check.csv). Uporablja le
 podatke, nobenega modela - preverba ne razkrije nobenega rezultata testa.
 
+Z --check-ext enako preveri nabore razširitve in zapiše
+results/runs/cc18_leakage_ext/diagnostics/perturbation_check.csv.
+
 Zagon (iz korena repozitorija; potrebuje predpomnilnik OpenML, za Medic3 še
 data/medic3/Medic3.csv):
-    python scripts/gen_leakage_ids.py [--check]
+    python scripts/gen_leakage_ids.py [--check] [--check-ext]
 """
 
 import argparse
@@ -47,8 +56,15 @@ from src.data import load_dataset  # noqa: E402
 OUT_CC18 = os.path.join(REPO_ROOT, "scripts", "cc18_leakage.json")
 OUT_MEDIC3 = os.path.join(REPO_ROOT, "scripts", "medic3_160_leakage.json")
 OUT_SMOKE = os.path.join(REPO_ROOT, "scripts", "leakage_smoke.json")
+OUT_EXT = os.path.join(REPO_ROOT, "scripts", "cc18_leakage_ext.json")
 DEFAULT_CHECK = os.path.join(REPO_ROOT, "results", "runs", "cc18_leakage", "diagnostics",
                              "perturbation_check.csv")
+DEFAULT_CHECK_EXT = os.path.join(REPO_ROOT, "results", "runs", "cc18_leakage_ext", "diagnostics",
+                                 "perturbation_check.csv")
+# Štirje veliki slikovni nabori (mnist_784, Devnagari-Script, Fashion-MNIST, CIFAR_10):
+# v razširitvi na koncu seznama, ker potrebujejo več pomnilnika in časa (CIFAR_10 za
+# TabICL ~394 GiB RAM, glej results/runs/cc18_v3/PROVENANCE.md).
+BIG_LAST = (554, 40923, 40996, 40927)
 
 
 def arm_specs(base, leakage):
@@ -153,6 +169,10 @@ def main():
     parser.add_argument("--check", action="store_true",
                         help="Naloži vse različice in preveri preslikave (le podatki, brez modelov)")
     parser.add_argument("--check-out", default=DEFAULT_CHECK, help="CSV s poročilom preverbe")
+    parser.add_argument("--check-ext", action="store_true",
+                        help="Enako preveri nabore razširitve (cc18_leakage_ext)")
+    parser.add_argument("--check-ext-out", default=DEFAULT_CHECK_EXT,
+                        help="CSV s poročilom preverbe razširitve")
     args = parser.parse_args()
 
     config = load_config()
@@ -173,7 +193,23 @@ def main():
         raise SystemExit(f"{leakage['reference_set']}: pričakovan natanko en opis nabora")
     medic3_specs = arm_specs(reference[0], leakage)
     smoke_specs = arm_specs(int(leakage["smoke_dataset"]), leakage)
-    for specs in (cc18_specs, medic3_specs, smoke_specs):
+
+    # Razširitev: vsi nabori extension_source_set, ki niso med kandidati izvirnega testa
+    # (tudi tisti, ki so tam izpadli brez številskega atributa, so med kandidati in se ne
+    # ponovijo); veliki slikovni nabori na koncu v vrstnem redu BIG_LAST.
+    taken = set(candidates)
+    rest = [ds for ds in dataset_specs(config, leakage["extension_source_set"]) if ds not in taken]
+    rest = [ds for ds in rest if ds not in BIG_LAST] + [ds for ds in BIG_LAST if ds in rest]
+    ext_kept, ext_dropped = [], []
+    for ds in rest:
+        d = load(ds, config)
+        n_numeric = len([c for c in d["X"].columns if c not in set(d["categorical_cols"])])
+        (ext_kept if n_numeric > 0 else ext_dropped).append((ds, d["name"], n_numeric))
+    ext_specs = [s for ds, _, _ in ext_kept for s in arm_specs(ds, leakage)]
+    if taken & {ds for ds, _, _ in ext_kept}:
+        raise SystemExit("Razširitev se prekriva z izvirnim testom")
+
+    for specs in (cc18_specs, medic3_specs, smoke_specs, ext_specs):
         ids = [spec_id(s) for s in specs]
         if len(set(ids)) != len(ids):
             raise SystemExit(f"Podvojeni identifikatorji različic: {ids}")
@@ -181,6 +217,7 @@ def main():
     write_specs(OUT_CC18, cc18_specs)
     write_specs(OUT_MEDIC3, medic3_specs)
     write_specs(OUT_SMOKE, smoke_specs)
+    write_specs(OUT_EXT, ext_specs)
     n_arms = len(leakage["arms"])
     print(f"{len(kept)} naborov x {n_arms} različice = {len(cc18_specs)} opisov -> "
           f"{os.path.relpath(OUT_CC18, REPO_ROOT)} (SLURM --array=0-{len(kept) - 1})")
@@ -190,15 +227,28 @@ def main():
           + (", ".join(f"{ds} {name}" for ds, name, _ in dropped) or "nobeden"))
     print(f"{len(medic3_specs)} opisi -> {os.path.relpath(OUT_MEDIC3, REPO_ROOT)}; "
           f"{len(smoke_specs)} opisi -> {os.path.relpath(OUT_SMOKE, REPO_ROOT)}")
+    print(f"Razširitev: {len(ext_kept)} naborov x {n_arms} različice = {len(ext_specs)} opisov -> "
+          f"{os.path.relpath(OUT_EXT, REPO_ROOT)}")
+    for k, (ds, name, n_numeric) in enumerate(ext_kept):
+        print(f"  {k:2d}  {ds:6d}  {name}  ({n_numeric} številskih atributov)")
+    print("Izpadli iz razširitve (brez številskega atributa): "
+          + (", ".join(f"{ds} {name}" for ds, name, _ in ext_dropped) or "nobeden"))
 
-    if not args.check:
-        return
-    groups = [cc18_specs[i:i + n_arms] for i in range(0, len(cc18_specs), n_arms)]
-    medic3_path = os.path.join(REPO_ROOT, reference[0]["path"])
-    if os.path.exists(medic3_path):
-        groups.append(medic3_specs)
-    else:
-        print(f"OPOZORILO: {reference[0]['path']} ni na tem stroju - Medic3 ni preverjen.")
+    if args.check:
+        groups = [cc18_specs[i:i + n_arms] for i in range(0, len(cc18_specs), n_arms)]
+        medic3_path = os.path.join(REPO_ROOT, reference[0]["path"])
+        if os.path.exists(medic3_path):
+            groups.append(medic3_specs)
+        else:
+            print(f"OPOZORILO: {reference[0]['path']} ni na tem stroju - Medic3 ni preverjen.")
+        run_checks(groups, config, args.check_out)
+    if args.check_ext:
+        groups = [ext_specs[i:i + n_arms] for i in range(0, len(ext_specs), n_arms)]
+        run_checks(groups, config, args.check_ext_out)
+
+
+def run_checks(groups, config, out):
+    """Preveri skupine različic (check_dataset) in zapiše poročilo; ob težavi konča z napako."""
     rows = []
     for specs in groups:
         row = check_dataset(specs, config)
@@ -207,9 +257,9 @@ def main():
               f"{row['n_numeric']:<4d}  f32 {row['float32_distinct_changed']:3d}  "
               f"premik ranga {row['noise_mean_abs_ecdf_shift']:.4f}  {row['problems'] or 'OK'}")
     report = pd.DataFrame(rows)
-    os.makedirs(os.path.dirname(args.check_out), exist_ok=True)
-    report.to_csv(args.check_out, index=False)
-    print(f"Poročilo: {os.path.relpath(args.check_out, REPO_ROOT)}")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    report.to_csv(out, index=False)
+    print(f"Poročilo: {os.path.relpath(out, REPO_ROOT)}")
     bad = report[report.problems != ""]
     if len(bad):
         raise SystemExit(f"NAPAKA: težave pri {len(bad)} naborih (stolpec problems)")

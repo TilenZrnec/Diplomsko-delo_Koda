@@ -51,6 +51,9 @@ dataset_sets:
   cc18_leakage: scripts/cc18_leakage.json            # 34 nenasičenih CC18 x 3 različice
   medic3_160_leakage: scripts/medic3_160_leakage.json  # Medic3-160 x 3 (referenca)
   leakage_smoke: scripts/leakage_smoke.json          # sick x 3, le tehnični preizkus
+  # Razširitev testa (2026-12-21, mentor): vsi ostali nabori CC18 s številskim
+  # atributom - nasičeni in CIFAR_10; štirje veliki slikovni nabori so na koncu.
+  cc18_leakage_ext: scripts/cc18_leakage_ext.json    # 30 naborov x 3 različice
 
 # Kam OpenML shrani prenesene nabore (relativno na koren repozitorija).
 cache_dir: data/openml_cache
@@ -113,6 +116,10 @@ leakage:
                                # izpadejo, ker jih preslikava ne spremeni (ostane 34)
   reference_set: medic3_160    # nikoli objavljen nabor: referenca za splošno občutljivost
   smoke_dataset: 38            # sick: nasičen, zato ni v testu - le tehnični preizkus
+  # Razširitev 2026-12-21 (results/runs/cc18_leakage_ext/DESIGN.md): vsi nabori tega
+  # seznama, ki niso med zgornjimi n_nonsaturated kandidati, z enako zasnovo; nabori
+  # brez številskega atributa izpadejo. Izvirni test (cc18_leakage) ostane nespremenjen.
+  extension_source_set: cc18
   arms: [original, monotone, monotone_noise]
   noise_sd: 0.1                # std šuma v enotah std atributa (1 % variance atributa)
   seed: 42                     # seme šuma, en žreb na nabor
