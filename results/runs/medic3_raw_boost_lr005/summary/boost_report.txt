@@ -35,11 +35,12 @@ Stopnja učenja 0,05: results/runs/medic3_raw_boost_lr005 proti results/runs/med
   logaritemska izguba  LightGBM (privzeti)  34.1980 ± 0.7054 (33.1202-35.2820)
 
 == ROC-AUC ==
-  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4):
-    XGBoost 0,05/200   dobiček +0.0152, foldi 15/0, p_Holm 2.9e-10 *
-    XGBoost 0,05/500   dobiček +0.0147, foldi 15/0, p_Holm 3.6e-10 *
-    LightGBM 0,05/200  dobiček +0.0134, foldi 12/3, p_Holm 0.11
-    LightGBM 0,05/500  dobiček +0.0073, foldi 8/7, p_Holm 0.39
+  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4;
+  d_z po foldih je precenjen, ker se učne množice prekrivajo - le opis doslednosti):
+    XGBoost 0,05/200   dobiček +0.0152, IQR [+0.0143, +0.0162], d_z +9.76, foldi 15/0, p_Holm 2.9e-10 *
+    XGBoost 0,05/500   dobiček +0.0147, IQR [+0.0136, +0.0157], d_z +9.41, foldi 15/0, p_Holm 3.6e-10 *
+    LightGBM 0,05/200  dobiček +0.0134, IQR [+0.0003, +0.0223], d_z +1.18, foldi 12/3, p_Holm 0.11
+    LightGBM 0,05/500  dobiček +0.0073, IQR [-0.0006, +0.0228], d_z +0.50, foldi 8/7, p_Holm 0.39
   različica namesto privzetega algoritma v tabeli diplome (vsi pari, Holm):
     XGBoost 0,05/200 (10 parov): CatBoost -0.0094 0:15 p_Holm 1.2e-08 *; LightGBM (privzeti) +0.4430 15:0 p_Holm 1.7e-23 *; Naključni gozd +0.1063 15:0 p_Holm 3.8e-20 *; TabICL -0.0042 0:15 p_Holm 0.00033 *
     XGBoost 0,05/500 (10 parov): CatBoost -0.0098 0:15 p_Holm 3.8e-08 *; LightGBM (privzeti) +0.4425 15:0 p_Holm 1.8e-23 *; Naključni gozd +0.1059 15:0 p_Holm 1e-19 *; TabICL -0.0046 0:15 p_Holm 0.00017 *
@@ -48,11 +49,12 @@ Stopnja učenja 0,05: results/runs/medic3_raw_boost_lr005 proti results/runs/med
   raziskovalno, XGBoost 500 proti 200 drevesom: dobiček -0.0005, foldi 3/12, p = 0.12
 
 == točnost ==
-  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4):
-    XGBoost 0,05/200   dobiček +0.0213, foldi 15/0, p_Holm 1.1e-09 *
-    XGBoost 0,05/500   dobiček +0.0267, foldi 15/0, p_Holm 5.9e-10 *
-    LightGBM 0,05/200  dobiček +0.0374, foldi 12/3, p_Holm 0.22
-    LightGBM 0,05/500  dobiček +0.0222, foldi 11/4, p_Holm 0.37
+  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4;
+  d_z po foldih je precenjen, ker se učne množice prekrivajo - le opis doslednosti):
+    XGBoost 0,05/200   dobiček +0.0213, IQR [+0.0192, +0.0229], d_z +8.64, foldi 15/0, p_Holm 1.1e-09 *
+    XGBoost 0,05/500   dobiček +0.0267, IQR [+0.0247, +0.0285], d_z +9.27, foldi 15/0, p_Holm 5.9e-10 *
+    LightGBM 0,05/200  dobiček +0.0374, IQR [+0.0103, +0.0668], d_z +0.96, foldi 12/3, p_Holm 0.22
+    LightGBM 0,05/500  dobiček +0.0222, IQR [-0.0093, +0.0508], d_z +0.52, foldi 11/4, p_Holm 0.37
   različica namesto privzetega algoritma v tabeli diplome (vsi pari, Holm):
     XGBoost 0,05/200 (10 parov): CatBoost -0.0011 4:11 p_Holm 0.25; LightGBM (privzeti) +0.4301 15:0 p_Holm 1.1e-14 *; Naključni gozd +0.0274 15:0 p_Holm 1.4e-12 *; TabICL +0.0143 15:0 p_Holm 9.7e-09 *
     XGBoost 0,05/500 (10 parov): CatBoost +0.0043 15:0 p_Holm 0.00057 *; LightGBM (privzeti) +0.4355 15:0 p_Holm 9.7e-15 *; Naključni gozd +0.0327 15:0 p_Holm 6.3e-13 *; TabICL +0.0197 15:0 p_Holm 5.2e-11 *
@@ -61,11 +63,12 @@ Stopnja učenja 0,05: results/runs/medic3_raw_boost_lr005 proti results/runs/med
   raziskovalno, XGBoost 500 proti 200 drevesom: dobiček +0.0054, foldi 15/0, p = 2.1e-06
 
 == logaritemska izguba ==
-  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4):
-    XGBoost 0,05/200   dobiček +0.3664, foldi 15/0, p_Holm 1.7e-18 *
-    XGBoost 0,05/500   dobiček +0.3010, foldi 15/0, p_Holm 1.5e-17 *
-    LightGBM 0,05/200  dobiček +1.3496, foldi 12/3, p_Holm 0.22
-    LightGBM 0,05/500  dobiček +0.7993, foldi 11/4, p_Holm 0.37
+  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4;
+  d_z po foldih je precenjen, ker se učne množice prekrivajo - le opis doslednosti):
+    XGBoost 0,05/200   dobiček +0.3664, IQR [+0.3573, +0.3757], d_z +38.66, foldi 15/0, p_Holm 1.7e-18 *
+    XGBoost 0,05/500   dobiček +0.3010, IQR [+0.2910, +0.3102], d_z +32.40, foldi 15/0, p_Holm 1.5e-17 *
+    LightGBM 0,05/200  dobiček +1.3496, IQR [+0.3735, +2.4128], d_z +0.96, foldi 12/3, p_Holm 0.22
+    LightGBM 0,05/500  dobiček +0.7993, IQR [-0.3326, +1.8330], d_z +0.52, foldi 11/4, p_Holm 0.37
   različica namesto privzetega algoritma v tabeli diplome (vsi pari, Holm):
     XGBoost 0,05/200 (10 parov): CatBoost -0.0772 0:15 p_Holm 4.2e-13 *; LightGBM (privzeti) +32.0756 15:0 p_Holm 2.9e-19 *; Naključni gozd +2.6470 15:0 p_Holm 1.4e-19 *; TabICL +0.0214 15:0 p_Holm 0.0041 *
     XGBoost 0,05/500 (10 parov): CatBoost -0.1427 0:15 p_Holm 4.3e-16 *; LightGBM (privzeti) +32.0101 15:0 p_Holm 2.9e-19 *; Naključni gozd +2.5815 15:0 p_Holm 1.6e-19 *; TabICL -0.0441 0:15 p_Holm 2.7e-06 *

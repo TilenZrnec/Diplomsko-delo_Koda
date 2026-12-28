@@ -17,6 +17,9 @@ Kaj izračuna:
   3. Sedem algoritmov (šest privzetih + uglašeni XGBoost): povprečni ROC-AUC in
      povprečni rang na naborih (src/summary.py: rang na nabor); parni Wilcoxonovi
      testi uglašenega XGBoost proti vsakemu od šestih, Holmov popravek čez teh 6.
+     Pri 2. in 3. še velikost učinka (src.stats.paired_effect, dodano 2026-12-21):
+     porazdelitev razlik po naborih (mediana, kvartila, sd) in Cohenov d_z
+     (Lakens 2013); predznak sledi surovi razliki uglašeni - drugi.
   4. Zaostanek za TabPFN-3.5 pred uglaševanjem in po njem ter delež, ki ga
      uglaševanje zapre.
   5. Dodatni metriki (točnost, logaritemska izguba) iz metrics.csv obeh zagonov.
@@ -48,7 +51,7 @@ sys.path.insert(0, REPO_ROOT)
 
 from src.config import load_config  # noqa: E402
 from src.metrics import HIGHER_IS_BETTER  # noqa: E402
-from src.stats import holm  # noqa: E402
+from src.stats import holm, paired_effect  # noqa: E402
 from src.summary import rank_matrix, resolve_results  # noqa: E402
 
 TUNED, DEFAULT = "xgboost_tuned", "xgboost"
@@ -163,9 +166,11 @@ def main():
                 overall_rows.append({"metric": metric, "subset": subset, "n": len(p), "algorithm": a,
                                      "mean": p[a].mean(), "mean_rank": ranks[a].mean()})
             gain = better * (p[TUNED] - p[DEFAULT])
+            eff = paired_effect(p[TUNED] - p[DEFAULT])
             report(f"  {subset} ({len(p)}): uglašeni proti privzetemu XGBoost: boljši na "
                    f"{int((gain > 0).sum())}, slabši na {int((gain < 0).sum())}, povprečna razlika "
                    f"{(p[TUNED] - p[DEFAULT]).mean():+.4f}, mediana {(p[TUNED] - p[DEFAULT]).median():+.4f}, "
+                   f"IQR [{eff['q1_diff']:+.4f}, {eff['q3_diff']:+.4f}], d_z {eff['d_z']:+.2f}, "
                    f"Wilcoxon p = {wilcoxon(p[TUNED], p[DEFAULT]):.2g}")
             report("    povprečje / povprečni rang (7 algoritmov): " + ", ".join(
                 f"{NAMES[a]} {p[a].mean():.4f} / {ranks[a].mean():.2f}"
@@ -181,12 +186,14 @@ def main():
                     diff = p[TUNED] - p[other]
                     block.append({"metric": metric, "subset": subset, "n": len(p), "a": TUNED, "b": other,
                                   "mean_diff": diff.mean(), "wins_a": int((better * diff > 0).sum()),
-                                  "wins_b": int((better * diff < 0).sum()), "p": wilcoxon(p[TUNED], p[other])})
+                                  "wins_b": int((better * diff < 0).sum()), "p": wilcoxon(p[TUNED], p[other]),
+                                  **paired_effect(diff)})
                 for r, ph in zip(block, holm([r["p"] for r in block])):
                     r["p_holm"], r["significant"] = float(ph), bool(ph < alpha)
                 wilcoxon_rows += block
                 report("    Wilcoxon + Holm (6 primerjav): " + "; ".join(
-                    f"{NAMES[r['b']]} {r['wins_a']}:{r['wins_b']} p_Holm {r['p_holm']:.2g}" for r in block))
+                    f"{NAMES[r['b']]} {r['wins_a']}:{r['wins_b']} p_Holm {r['p_holm']:.2g} d_z {r['d_z']:+.2f}"
+                    for r in block))
 
     # 6. Zmagovalne nastavitve in robovi mreže ------------------------------------------------
     win = load_winners(run_dir, tuned)

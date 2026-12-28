@@ -15,6 +15,8 @@ učinka; v diplomi so označene kot raziskovalne:
   4. Isti izračun delte kot v vnaprej določenem testu, a za točnost in
      logaritemsko izgubo (metrics.csv; pri izgubi je padec povečanje izgube),
      enostranski Wilcoxon, Holm znotraj modela.
+  Pri 1. in 4. še velikost učinka (dodano 2026-12-21): kvartila in sd ter Cohenov
+  d_z = povprečje / sd po naborih (src.stats.paired_effect, Lakens 2013).
 
 Zagon (iz korena repozitorija):
     python scripts/explore_leakage.py cc18_leakage --reference medic3_160_leakage
@@ -36,7 +38,7 @@ sys.path.insert(0, REPO_ROOT)
 from scripts.analyze_leakage import NAMES, complete_datasets, load_run  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.metrics import HIGHER_IS_BETTER  # noqa: E402
-from src.stats import holm  # noqa: E402
+from src.stats import holm, paired_effect  # noqa: E402
 
 
 class Report:
@@ -113,7 +115,9 @@ def main():
             p = float(stats.wilcoxon(lead, zero_method="zsplit").pvalue)
             row = {"model": model, "arm": arm, "n": len(lead), "mean_lead": lead.mean(),
                    "median_lead": lead.median(), "share_of_original": lead.mean() / original,
-                   "n_model_better": int((lead > 0).sum()), "p_wilcoxon": p}
+                   "n_model_better": int((lead > 0).sum()), "p_wilcoxon": p,
+                   **{k.replace("diff", "lead"): v for k, v in paired_effect(lead).items()
+                      if k != "median_diff"}}
             if ref is not None:
                 ra = means(ref, "roc_auc")
                 row["reference_lead"] = float((ra.xs(model, level="algorithm")[arm]
@@ -121,7 +125,7 @@ def main():
             lead_rows.append(row)
             report(f"  {NAMES[model]:11} {arm:15} povprečna prednost {row['mean_lead']:+.4f} "
                    f"({100 * row['share_of_original']:.0f} % izvirne), boljši na {row['n_model_better']}/"
-                   f"{row['n']}, p = {p:.2g}" + (f"; Medic3 {row['reference_lead']:+.4f}" if ref is not None else ""))
+                   f"{row['n']}, d_z {row['d_z']:+.2f}, p = {p:.2g}" + (f"; Medic3 {row['reference_lead']:+.4f}" if ref is not None else ""))
     leads = pd.DataFrame(lead_rows)
 
     # 2.-3. Delta proti prvotni prednosti in velikosti; največje delte ------------------------
@@ -154,7 +158,10 @@ def main():
                 d = dm[(dm["model"] == model) & (dm["arm"] == arm)]["delta"]
                 res = stats.wilcoxon(d, zero_method="zsplit", alternative="greater")
                 row = {"metric": metric, "model": model, "arm": arm, "n": len(d),
-                       "median_delta": d.median(), "n_positive": int((d > 0).sum()), "p": float(res.pvalue)}
+                       "median_delta": d.median(), "n_positive": int((d > 0).sum()), "p": float(res.pvalue),
+                       "mean_delta": d.mean(),
+                       **{k.replace("diff", "delta"): v for k, v in paired_effect(d).items()
+                          if k != "median_diff"}}
                 if dref is not None:
                     row["reference_delta"] = float(dref[(dref["model"] == model) & (dref["arm"] == arm)]["delta"].iloc[0])
                 block.append(row)
@@ -162,7 +169,7 @@ def main():
                 r["p_holm"] = float(ph)
                 r["significant"] = bool(ph < alpha)
                 report(f"  {metric:9} {NAMES[model]:11} {r['arm']:15} mediana delta {r['median_delta']:+.4f}, "
-                       f"> 0 na {r['n_positive']}/{r['n']}, p_Holm = {r['p_holm']:.2g}"
+                       f"> 0 na {r['n_positive']}/{r['n']}, d_z {r['d_z']:+.2f}, p_Holm = {r['p_holm']:.2g}"
                        + (f"; Medic3 {r['reference_delta']:+.4f}" if dref is not None else ""))
             metric_rows += block
 

@@ -26,6 +26,10 @@ Kaj izračuna za vsak zagon (ROC-AUC, točnost, logaritemska izguba):
   5. CC18, časi: razmerje median po naborih; koliko učenj je zastalo.
   6. Medic3: razpon po foldih (mentor navaja 48,37 % točnosti) in ali LightGBM
      še vedno odpove (ROC-AUC blizu 0,5).
+  Pri 2., 3. in primerjavi z uglašenim XGBoost še velikost učinka (dodano
+  2026-12-21): kvartila in sd dobička ter Cohenov d_z (src.stats.paired_effect,
+  Lakens 2013); pozitiven d_z pomeni boljšo različico. Pri Medic3 so enote foldi,
+  zato je d_z tam precenjen in je le opis doslednosti po foldih.
 Raziskovalno (ni bilo v načrtu, tako je treba tudi poročati): nenasičeni nabori
 CC18, odvisnost dobička od števila razredov, 500 proti 200 drevesom in primerjava
 z uglašenim XGBoost (cc18_xgb_tuned) na skupnih naborih.
@@ -56,7 +60,7 @@ sys.path.insert(0, REPO_ROOT)
 from src.config import load_config  # noqa: E402
 from src.metrics import HIGHER_IS_BETTER  # noqa: E402
 from src.stats import (  # noqa: E402
-    corrected_resampled_ttest, holm, single_dataset_tests, wilcoxon_holm,
+    corrected_resampled_ttest, holm, paired_effect, single_dataset_tests, wilcoxon_holm,
 )
 from src.summary import METRIC_LABELS, rank_matrix, resolve_results, saturated_mask  # noqa: E402
 
@@ -109,6 +113,17 @@ def wilcoxon(a, b):
     """Dvostranski Wilcoxonov test predznačenih rangov (ničle zsplit, kot src/stats.py)."""
     d = a - b
     return 1.0 if np.allclose(d, 0) else float(stats.wilcoxon(a, b, zero_method="zsplit").pvalue)
+
+
+def effect(gain):
+    """Velikost učinka dobička: kvartila, sd in Cohenov d_z (src.stats.paired_effect).
+
+    Ker je dobiček usmerjen, pozitiven d_z vedno pomeni boljšo različico (tudi pri
+    logaritemski izgubi). Pri Medic3 so enote foldi, zato je d_z precenjen (glej
+    VELIKOST UČINKA v src/stats.py).
+    """
+    e = paired_effect(gain)
+    return {"q1_gain": e["q1_diff"], "q3_gain": e["q3_diff"], "sd_gain": e["sd_diff"], "d_z": e["d_z"]}
 
 
 def add_holm(rows, alpha):
@@ -172,12 +187,14 @@ def analyse_cc18(report, new, ref, variants, config):
                               "default": spec["base"], "mean_default": p[spec["base"]].mean(),
                               "mean_variant": p[name].mean(), "mean_gain": gain.mean(),
                               "median_gain": gain.median(), "better": int((gain > 0).sum()),
-                              "worse": int((gain < 0).sum()), "p": wilcoxon(p[name], p[spec["base"]])})
+                              "worse": int((gain < 0).sum()), "p": wilcoxon(p[name], p[spec["base"]]),
+                              **effect(gain)})
             vs_default += add_holm(block, alpha)
             report(f"  različica proti svojemu privzetemu algoritmu, {subset} ({len(p)}):")
             for r in block:
                 report(f"    {NAMES[r['variant']]:18s} dobiček povp. {r['mean_gain']:+.4f}, mediana "
-                       f"{r['median_gain']:+.4f}, boljša/slabša {r['better']}/{r['worse']}, "
+                       f"{r['median_gain']:+.4f}, IQR [{r['q1_gain']:+.4f}, {r['q3_gain']:+.4f}], "
+                       f"d_z {r['d_z']:+.2f}, boljša/slabša {r['better']}/{r['worse']}, "
                        f"p_Holm {r['p_holm']:.2g}{' *' if r['significant'] else ''}")
 
         # Različica zamenja svoj privzeti algoritem v tabeli diplome (vseh 72 naborov).
@@ -194,10 +211,11 @@ def analyse_cc18(report, new, ref, variants, config):
                        "mean_gain": gain.mean(), "median_gain": gain.median(),
                        "better": int(r["wins_a"] if first else r["wins_b"]),
                        "worse": int(r["wins_b"] if first else r["wins_a"]),
-                       "p": r["p"], "p_holm": r["p_holm"], "significant": bool(r["significant"])}
+                       "p": r["p"], "p_holm": r["p_holm"], "significant": bool(r["significant"]),
+                       **effect(gain)}
                 vs_others.append(row)
                 text.append(f"{NAMES[other]} {row['better']}:{row['worse']} p_Holm {row['p_holm']:.2g}"
-                            f"{' *' if row['significant'] else ''}")
+                            f"{' *' if row['significant'] else ''} d_z {row['d_z']:+.2f}")
             report(f"    {NAMES[name]}: " + "; ".join(text))
 
         # Vrstni red: tabela diplome, oba privzeta zamenjana z 200 oz. 500 drevesi, vseh deset.
@@ -263,11 +281,14 @@ def analyse_cc18(report, new, ref, variants, config):
             tuned_rows.append({"metric": metric, "n": len(p), "algorithm": name, "mean": p[name].mean(),
                                "gain_vs_default": gain.mean(), "tuned_minus_this": to_tuned.mean(),
                                "tuned_better": int((to_tuned > 0).sum()),
-                               "p_vs_tuned": np.nan if name == TUNED else wilcoxon(p[TUNED], p[name])})
+                               "p_vs_tuned": np.nan if name == TUNED else wilcoxon(p[TUNED], p[name]),
+                               "d_z_gain_vs_default": effect(gain)["d_z"],
+                               "d_z_tuned_minus_this": np.nan if name == TUNED else effect(to_tuned)["d_z"]})
         report(f"    {METRIC_LABELS[metric]}: privzeti {p['xgboost'].mean():.4f}; " + "; ".join(
             f"{NAMES[r['algorithm']]} {r['mean']:.4f} (dobiček {r['gain_vs_default']:+.4f}"
             + ("" if r["algorithm"] == TUNED else
-               f", uglašeni boljši na {r['tuned_better']}, p = {r['p_vs_tuned']:.2g}") + ")"
+               f", uglašeni boljši na {r['tuned_better']}, p = {r['p_vs_tuned']:.2g}, "
+               f"d_z {r['d_z_tuned_minus_this']:+.2f}") + ")"
             for r in tuned_rows[-3:]))
 
     # Časi ------------------------------------------------------------------------------
@@ -342,11 +363,13 @@ def analyse_medic3(report, new, ref, variants, config):
             block.append({"metric": metric, "variant": name, "default": spec["base"],
                           "mean_default": by_fold[spec["base"]].mean(), "mean_variant": by_fold[name].mean(),
                           "mean_gain": gain.mean(), "better": int((gain > 0).sum()),
-                          "worse": int((gain < 0).sum()), "t": t, "p": p})
+                          "worse": int((gain < 0).sum()), "t": t, "p": p, **effect(gain)})
         vs_default += add_holm(block, alpha)
-        report("  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4):")
+        report("  različica proti svojemu privzetemu algoritmu (popravljeni t-test, Holm čez 4;")
+        report("  d_z po foldih je precenjen, ker se učne množice prekrivajo - le opis doslednosti):")
         for r in block:
-            report(f"    {NAMES[r['variant']]:18s} dobiček {r['mean_gain']:+.4f}, foldi "
+            report(f"    {NAMES[r['variant']]:18s} dobiček {r['mean_gain']:+.4f}, IQR [{r['q1_gain']:+.4f}, "
+                   f"{r['q3_gain']:+.4f}], d_z {r['d_z']:+.2f}, foldi "
                    f"{r['better']}/{r['worse']}, p_Holm {r['p_holm']:.2g}{' *' if r['significant'] else ''}")
         report("  različica namesto privzetega algoritma v tabeli diplome (vsi pari, Holm):")
         for name, spec in variants.items():
@@ -360,7 +383,8 @@ def analyse_medic3(report, new, ref, variants, config):
                        "mean_gain": s * (r["mean_diff"] if first else -r["mean_diff"]),
                        "better": int(r["wins_a"] if first else r["wins_b"]),
                        "worse": int(r["wins_b"] if first else r["wins_a"]),
-                       "p": r["p"], "p_holm": r["p_holm"], "significant": bool(r["significant"])}
+                       "p": r["p"], "p_holm": r["p_holm"], "significant": bool(r["significant"]),
+                       **effect(s * (by_fold[name] - by_fold[other]))}
                 vs_others.append(row)
                 text.append(f"{NAMES[other]} {row['mean_gain']:+.4f} {row['better']}:{row['worse']} "
                             f"p_Holm {row['p_holm']:.2g}{' *' if row['significant'] else ''}")

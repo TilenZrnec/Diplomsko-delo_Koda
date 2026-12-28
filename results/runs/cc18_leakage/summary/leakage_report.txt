@@ -5,15 +5,19 @@ Rezultat (enostranski Wilcoxon, H1: delta > 0; Holm znotraj modela; alpha 0.05):
   TabPFN-3.5  monotona preslikava  n=34  mediana delta +0.0026  delta>0 na 29/34  p=3.836e-07  p_Holm=7.673e-07
       referenca: delta -0.0002, p(referenca < mediana CC18) = 7.652e-06
       -> značilen, delta na referenci pa značilno manjši od mediane CC18: skladno s pomnjenjem (ni dokaz)
+      velikost učinka: d_z = +0.95; delta povprečje +0.0036, IQR [+0.0005, +0.0064]; prednost pred CatBoost +0.0222 -> +0.0185, izgubljeno 16 % prednosti
   TabPFN-3.5  preslikava s šumom   n=34  mediana delta +0.0025  delta>0 na 23/34  p=0.0108  p_Holm=0.0108
       referenca: delta -0.0004, p(referenca < mediana CC18) = 0.0006266
       -> značilen, delta na referenci pa značilno manjši od mediane CC18: skladno s pomnjenjem (ni dokaz)
+      velikost učinka: d_z = +0.42; delta povprečje +0.0059, IQR [-0.0019, +0.0156]; prednost pred CatBoost +0.0222 -> +0.0163, izgubljeno 26 % prednosti
   TabICL      monotona preslikava  n=34  mediana delta +0.0013  delta>0 na 27/34  p=1.414e-06  p_Holm=2.827e-06
       referenca: delta -0.0012, p(referenca < mediana CC18) = 0.0007993
       -> značilen, delta na referenci pa značilno manjši od mediane CC18: skladno s pomnjenjem (ni dokaz)
+      velikost učinka: d_z = +0.68; delta povprečje +0.0032, IQR [+0.0003, +0.0041]; prednost pred CatBoost +0.0187 -> +0.0155, izgubljeno 17 % prednosti
   TabICL      preslikava s šumom   n=34  mediana delta +0.0028  delta>0 na 23/34  p=0.009806  p_Holm=0.009806
       referenca: delta +0.0059, p(referenca < mediana CC18) = 0.9982
       -> značilen, a delta na referenci ni značilno manjši od mediane CC18: ne moremo ga ločiti od splošne občutljivosti na preslikavo
+      velikost učinka: d_z = +0.36; delta povprečje +0.0047, IQR [-0.0013, +0.0147]; prednost pred CatBoost +0.0187 -> +0.0140, izgubljeno 25 % prednosti
 
 Preverbe (niso del testa):
   padec kontrole (CatBoost) pri monotoni preslikavi: mediana +4.38e-07, največji |padec| 1.35e-03

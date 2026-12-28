@@ -66,7 +66,7 @@ rerun plus the earlier run.
 | `subset_v4_local` | 3 datasets, RF + XGBoost, Kremen: check of the out-of-the-box fix; `diagnostics/audit_defaults.txt` = audit of all six | evidence only, not thesis results |
 | `cc18_leakage` (Arnes H100, job `20724058`, 2026-10-21) | **leakage test**: 34 non-saturated CC18 sets × 3 arms (original, monotone warp, warp + noise) × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1530 rows, 0 errors; `DESIGN.md` = the pre-registered design with sources; `PROVENANCE.md` = receipts, checks, result; `summary/leakage_*` = the pre-registered analysis; `diagnostics/perturbation_check.csv` = data-only check of the arms; `metrics.csv` | thesis results of experiment 3 (with `medic3_160_leakage`) |
 | `medic3_160_leakage` (Arnes, jobs `20724059`/`20724060`, 2026-10-21/22) | leakage-test reference: Medic3-160 × the same 3 arms, 45 rows, 0 errors (FMs on GPU, CatBoost on the CPU partition); `PROVENANCE.md`, `metrics.csv` | reference for `cc18_leakage` |
-| `cc18_leakage_ext` (Arnes, H100; CIFAR_10 on SXM; NOT YET SUBMITTED, 2026-12-21) | **leakage-test extension** after the mentor's review: the same design on the other 30 CC18 sets with a numeric attribute (29 saturated + CIFAR_10) × 3 arms × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1350 rows expected; `DESIGN.md` = pre-registered extension (groups: saturated 29, all 64; effect sizes, Lakens 2013 d_z); `diagnostics/perturbation_check.csv` = data-only check (30/30 OK) | thesis results of experiment 3 together with `cc18_leakage` and `medic3_160_leakage` |
+| `cc18_leakage_ext` (Arnes, H100; CIFAR_10 on SXM; submitted 2026-12-21 at `5e822e9`: jobs `22819833` = sets 0–25, `22819837` = 26–28 mnist/Devnagari/Fashion, `22819838` = 29 CIFAR_10; running) | **leakage-test extension** after the mentor's review: the same design on the other 30 CC18 sets with a numeric attribute (29 saturated + CIFAR_10) × 3 arms × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1350 rows expected; `DESIGN.md` = pre-registered extension (groups: saturated 29, all 64; effect sizes, Lakens 2013 d_z); `diagnostics/perturbation_check.csv` = data-only check (30/30 OK) | thesis results of experiment 3 together with `cc18_leakage` and `medic3_160_leakage` |
 | `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only, jobs `22446817`–`22446820`, 2026-12-11/12, from `96a3d6d`) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows), Medic3-220 and Medic3-160 (90 each), 0 errors; `metrics.csv`, results and checks in each `PROVENANCE.md` | numbers for the mentor's questions; their place in the thesis is decided with him |
 | `subset_xgb_tuned_local` | 3 datasets (credit-g, diabetes, sick), `xgboost_tuned`, Kremen: pilot of the tuning experiment before Arnes | evidence only |
 | `subset_boost_lr005_local` | 3 datasets (credit-g, diabetes, sick), default XGBoost and LightGBM + the four `boost_lr005` variants, Kremen: pilot of step 9 before Arnes | evidence only |
@@ -234,6 +234,20 @@ while its predictions are on the machine.
   `t = mean(d) / sqrt((1/n + n_test/n_train) var(d))`, n − 1 df) on the per-fold
   ROC-AUC differences, Holm over all pairs → `summary/corrected_ttest_holm.csv/.tex`;
   an algorithm that failed on any fold is excluded. `holm()` is shared.
+  **Effect size (added 2026-12-21, mentor: "effect size, not only p-values"):**
+  `paired_effect(diff)` gives every pair `median_diff`, `q1_diff`, `q3_diff`,
+  `sd_diff` and Cohen's `d_z` = mean / sd (ddof 1) of the paired differences
+  a − b (Lakens 2013, Frontiers in Psychology 4:863, eq. 6; his 0.2/0.5/0.8
+  benchmarks are "arbitrary", so read d_z with the absolute difference). Added
+  as extra columns to `wilcoxon_holm*.csv` and `corrected_ttest_holm.csv` (the
+  `.tex` tables are unchanged); every old column was verified identical after
+  regenerating all three thesis sets × three metrics. On Medic3 the units are
+  folds with overlapping training sets, so d_z is inflated (d_z = t ·
+  sqrt(1/n + n_test/n_train), e.g. ~10–70) — describe consistency with it,
+  never call it a "large effect". The same helper feeds `analyze_tuning.py`,
+  `analyze_boost_lr005.py` (gain-oriented: positive d_z = variant better),
+  `explore_leakage.py` and `compare_literature.py`; `analyze_leakage.py` has its
+  own `effect_sizes()` (d_z, IQR of Δ, lead before/after, share of lead lost).
   Verified 2026-10-05: Demšar's worked example gives chi2_F 9.28, F_F 3.69 on
   (3, 39) df and his Holm example rejects the same two hypotheses; the Holm
   refactor reproduces the stored `cc18_v2` p_holm to 1e-16; the t-test equals
@@ -312,7 +326,15 @@ while its predictions are on the machine.
   `compare_literature.py` (our `cc18_v4/combined` pivot + `xgboost_tuned` from
   `cc18_xgb_tuned` vs their tuned trees and TabPFN v2 on the 49 shared CC18 sets,
   matched by dataset_id; overall and by domain from
-  `results/datasets/cc18_domains.csv` → `cc18_v4/combined/summary/literature_*`).
+  `results/datasets/cc18_domains.csv` → `cc18_v4/combined/summary/literature_*`;
+  since 2026-12-21 also a two-sided Wilcoxon per pair with Holm over the 6 pairs
+  of each group, and d_z — mentor p. 53 asked "significant? effect size?").
+  Result: all six overall differences are significant (p_Holm ≤ 5.3e-4) with
+  |d_z| 0.34–0.58 but medians of only 0.0008–0.0024 ROC-AUC, in the direction
+  the protocols predict (our default trees below their tuned ones, TabPFN-3.5
+  above TabPFN v2); per domain only "Slike in signali" (16 sets) and two pairs
+  of "Računalništvo in besedila" (8) are significant, "Igre in umetni podatki"
+  (4 sets) is not tested (< 5).
   `cc18_domains.csv` is a **hand-made classification** of all 72 sets into six
   domains by the data's origin as given in the OpenML description (one-line
   `basis` per set); OpenML tags were too inconsistent to use, and no published

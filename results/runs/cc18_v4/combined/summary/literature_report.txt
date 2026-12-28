@@ -9,6 +9,14 @@ Skupno (naš / objavljeni, razlika naš - objavljeni):
   random_forest  / random_forest n=49  0.9138 / 0.9200  razlika -0.00623  mediana -0.0010  [-0.0693, +0.0260]  Pearson 0.9949  Spearman 0.9971  > +0.01: 1  < -0.01: 11
   tabpfn         / tabpfn        n=49  0.9363 / 0.9325  razlika +0.00389  mediana +0.0012  [-0.0128, +0.0511]  Pearson 0.9947  Spearman 0.9843  > +0.01: 6  < -0.01: 2
 
+Velikost učinka in značilnost, skupaj (Wilcoxon, Holm čez 6 parov, alfa 0.05):
+  catboost       razlika -0.0044, mediana -0.0012, IQR [-0.0068, -0.0003], d_z -0.50, p_Holm 1.5e-05 *
+  lightgbm       razlika -0.0091, mediana -0.0013, IQR [-0.0087, -0.0002], d_z -0.50, p_Holm 1.5e-05 *
+  xgboost        razlika -0.0125, mediana -0.0024, IQR [-0.0101, -0.0007], d_z -0.58, p_Holm 2.1e-07 *
+  xgboost_tuned  razlika -0.0036, mediana -0.0008, IQR [-0.0042, -0.0001], d_z -0.34, p_Holm 3.2e-05 *
+  random_forest  razlika -0.0062, mediana -0.0010, IQR [-0.0072, -0.0001], d_z -0.42, p_Holm 2e-05 *
+  tabpfn         razlika +0.0039, mediana +0.0012, IQR [+0.0000, +0.0060], d_z +0.38, p_Holm 0.00053 *
+
 Po domenah (povprečna razlika naš - objavljeni):
   domena                       n       catboost       lightgbm        xgboost  xgboost_tuned  random_forest         tabpfn
   Medicina in biologija        9        -0.0033        -0.0015        -0.0086        -0.0018        -0.0056        +0.0012
@@ -18,6 +26,16 @@ Po domenah (povprečna razlika naš - objavljeni):
   Naravoslovje in tehnika      6        -0.0053        -0.0045        -0.0045        -0.0008        -0.0021        +0.0125
   Igre in umetni podatki       4        -0.0021        -0.0181        -0.0169        -0.0095        -0.0049        -0.0003
   Skupaj                      49        -0.0044        -0.0091        -0.0125        -0.0036        -0.0062        +0.0039
+
+Po domenah, d_z / p_Holm (Holm čez 6 parov v domeni; '-' = manj kot 5 množic, * = značilno):
+  domena                       n       catboost       lightgbm        xgboost  xgboost_tuned  random_forest         tabpfn
+  Medicina in biologija        9     -0.28/0.59        -0.09/1     -0.41/0.64     -0.28/0.81        -0.22/1        +0.13/1
+  Slike in signali            16  -0.51/0.0012* -0.56/0.00031* -0.62/0.00018*  -0.50/0.0034*  -0.68/0.0042*  +0.49/0.0021*
+  Računalništvo in besedila    8    -0.78/0.062     -0.79/0.07   -1.02/0.047*   -1.22/0.047*     -1.00/0.07     +0.60/0.22
+  Poslovanje in družba         6     -1.09/0.31     -1.23/0.19     -0.83/0.47     +0.00/0.88     -0.94/0.38     +0.17/0.88
+  Naravoslovje in tehnika      6        -0.36/1        -0.30/1     -1.16/0.38        -0.24/1        -0.41/1     +0.62/0.78
+  Igre in umetni podatki       4        -0.55/-        -0.51/-        -0.51/-        -0.51/-        -0.64/-        -0.74/-
+  Skupaj                      49 -0.50/1.5e-05* -0.50/1.5e-05* -0.58/2.1e-07* -0.34/3.2e-05*   -0.42/2e-05* +0.38/0.00053*
 
 Privzeti ansambli za več kot 0.01 nad objavljenimi uglašenimi:
   catboost       ilpd +0.0143

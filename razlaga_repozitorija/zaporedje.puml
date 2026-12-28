@@ -516,11 +516,11 @@ alt več naborov (CC18)
     STAT -> SUM : dataset_pivot, rank_matrix (isto pravilo za neuspeh)
     STAT -> STAT : Friedmanov test: chi2_F po Demšarjevi formuli iz povprečnih rangov\n+ Iman-Davenportova F_F (odloča o zavrnitvi)
     STAT -> STAT : Nemenyi: CD = q_alpha * sqrt(k(k+1)/6N)
-    STAT -> STAT : parni Wilcoxon na povprečnem ROC-AUC + holm()
+    STAT -> STAT : parni Wilcoxon na povprečnem ROC-AUC + holm();\nvelikost učinka paired_effect(): kvartila razlik, Cohenov d_z (Lakens 2013)
     STAT -> SUMOUT : cd_diagram.png/.pdf, friedman.csv,\nnemenyi.csv, wilcoxon_holm.csv/.tex
     STAT --> U : chi2_F, F_F, p, CD, povprečni rangi, značilni pari
 else en sam nabor (Medic3) - zazna samodejno
-    STAT -> STAT : za vsak par: popravljeni t-test za ponovljeno k-kratno\nprečno preverjanje (Bouckaert in Frank 2004) na istih foldih + holm()
+    STAT -> STAT : za vsak par: popravljeni t-test za ponovljeno k-kratno\nprečno preverjanje (Bouckaert in Frank 2004) na istih foldih + holm();\npaired_effect() po foldih (d_z tu precenjen, le opis doslednosti)
     STAT -> SUMOUT : corrected_ttest_holm.csv/.tex
     STAT --> U : t, p, p_holm po parih; izključeni algoritmi z neuspehom
 end
@@ -528,12 +528,12 @@ deactivate STAT
 
 == Test uhajanja: vnaprej določena analiza ==
 
-U -> LEAK : python scripts/analyze_leakage.py cc18_leakage\n~--reference medic3_160_leakage
+U -> LEAK : python scripts/analyze_leakage.py cc18_leakage\n~--reference medic3_160_leakage\n[~--also <run>] [~--only saturated|nonsaturated] [~--tag <ime>]
 activate LEAK
 LEAK -> RES : results.csv obeh zagonov (stolpec perturbation)
 LEAK -> LEAK : padec = AUC(original) - AUC(različica);\ndelta = padec(TabPFN ali TabICL) - padec(CatBoost)
 LEAK -> STAT : holm(), corrected_resampled_ttest() (referenca, le informativno)
-LEAK -> LEAK : enostranski Wilcoxon čez nabore (H1: delta > 0);\npravilo: delta na Medic3 < mediana delta na CC18?
+LEAK -> LEAK : enostranski Wilcoxon čez nabore (H1: delta > 0);\npravilo: delta na Medic3 < mediana delta na CC18?\nvelikost učinka: d_z, IQR delte, prednost pred CatBoostom prej/potem
 LEAK -> SUMOUT : summary/leakage_per_dataset, leakage_tests (.csv, .tex),\nleakage_reference, leakage_report.txt
 LEAK --> U : p, p_Holm, odločitev po vnaprej določenem pravilu, preverbe
 deactivate LEAK
@@ -542,7 +542,7 @@ U -> LEAKX : python scripts/explore_leakage.py cc18_leakage\n~--reference medic3
 activate LEAKX
 LEAKX -> LEAK : load_run, complete_datasets (isto branje kot test)
 LEAKX -> RES : results.csv + metrics.csv obeh zagonov
-LEAKX -> LEAKX : prednost pred CatBoostom po različicah, delež, ki ostane;\nSpearman delta : prvotna prednost / velikost; delta za točnost in log. izgubo
+LEAKX -> LEAKX : prednost pred CatBoostom po različicah, delež, ki ostane;\nSpearman delta : prvotna prednost / velikost; delta za točnost in log. izgubo;\nd_z (paired_effect() iz src/stats.py)
 LEAKX -> SUMOUT : summary/leakage_exploratory*.csv, leakage_exploratory_report.txt
 deactivate LEAKX
 note right of LEAKX
@@ -555,7 +555,7 @@ end note
 U -> TUNE : python scripts/analyze_tuning.py\n[~--run cc18_xgb_tuned ~--reference cc18_v4/combined]
 activate TUNE
 TUNE -> RES : results.csv + metrics.csv obeh; hyperparameters (JSON);\ntuning/<id>/xgboost_tuned_r<r>_f<f>.csv (128 notranjih rezultatov)
-TUNE -> TUNE : preverba: privzeti XGBoost v zagonu = referenca;\nuglašeni proti privzetemu, 7 algoritmov (rang na nabor), Wilcoxon + holm()
+TUNE -> TUNE : preverba: privzeti XGBoost v zagonu = referenca;\nuglašeni proti privzetemu, 7 algoritmov (rang na nabor), Wilcoxon + holm(),\nd_z (paired_effect() iz src/stats.py)
 TUNE -> TUNE : zmagovalne nastavitve, robovi mreže,\nnotranja ocena proti testni, cena
 TUNE -> SUMOUT : summary/tuning_*.csv, tuning_report.txt
 deactivate TUNE
@@ -566,7 +566,7 @@ U -> BOOST : python scripts/analyze_boost_lr005.py [~--only <run_id>]
 activate BOOST
 BOOST -> RES : results.csv + metrics.csv treh zagonov *_boost_lr005,\nnjihovih referenc (combined/) in cc18_xgb_tuned
 BOOST -> BOOST : preverbe: vrstice, parametri = config.yaml, isti foldi,\nprivzeta XGBoost in LightGBM = referenca
-BOOST -> STAT : isti testi kot v diplomi: wilcoxon_holm(), holm() (CC18),\nsingle_dataset_tests(), corrected_resampled_ttest() (Medic3)
+BOOST -> STAT : isti testi kot v diplomi: wilcoxon_holm(), holm() (CC18),\nsingle_dataset_tests(), corrected_resampled_ttest() (Medic3); paired_effect() (d_z)
 BOOST -> SUMOUT : summary/boost_*.csv, boost_report.txt (v vsakem od treh zagonov)
 deactivate BOOST
 
@@ -596,6 +596,7 @@ U -> LIT : python scripts/compare_literature.py
 activate LIT
 LIT -> SUMOUT : bere summary/pivot.csv (cc18_v4/combined), summary/tuning_per_dataset.csv\n(cc18_xgb_tuned), results/datasets/cc18.csv in cc18_domains.csv
 LIT -> LIT : povezava po dataset_id (49 skupnih množic); naš - objavljeni:\npovprečje, mediana, Pearson, Spearman; skupno in po domenah
+LIT -> STAT : dvostranski Wilcoxon + holm() čez 6 parov v skupini;\npaired_effect() (kvartila, d_z)
 LIT -> SUMOUT : summary/literature_*.csv, literature_report.txt
 deactivate LIT
 

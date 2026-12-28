@@ -32,6 +32,19 @@ EN NABOR (Medic3). Zgornji testi tu ne veljajo: enota opazovanja je nabor, N je
 (Bouckaert in Frank 2004) na razlikah ROC-AUC po istih foldih, s popravkom
 variance za prekrivanje učnih množic po Nadeau in Bengio (2003), in Holmov
 popravek čez vse pare. Zagon, ki vsebuje en sam nabor, to izbere samodejno.
+
+VELIKOST UČINKA (dodano 2026-12-21 po mentorjevih pripombah: p-vrednost pove le,
+ali je razlika zanesljiva, ne koliko je velika). Vsak par dobi poleg mean_diff še
+porazdelitev parnih razlik a - b (median_diff, q1_diff, q3_diff = medkvartilni
+razmik) in Cohenov d_z = povprečje razlik / vzorčni standardni odklon razlik
+(sd_diff, N - 1) - standardizirano povprečje, kjer je enota analize razlika
+(Lakens 2013, Frontiers in Psychology 4:863, enačba 6). Cohenove meje 0,2/0,5/0,8
+so le dogovor (Lakens: »arbitrary and should not be interpreted rigidly«), zato je
+treba d_z brati skupaj z absolutno razliko. Predznak sledi surovi razliki a - b
+(pri log_loss je negativen d_z prednost algoritma a). Pri več naborih so razlike
+povprečja naborov; pri enem naboru razlike po foldih - tam se učne množice foldov
+prekrivajo, zato vzorčni odklon razlik podceni pravo razpršenost (Nadeau in Bengio
+2003) in je d_z precenjen; za Medic3 ga beri le kot opis doslednosti po foldih.
 """
 
 import argparse
@@ -122,11 +135,24 @@ def holm(p_values):
     return adjusted
 
 
+def paired_effect(diff):
+    """Velikost učinka parnih razlik a - b (glej VELIKOST UČINKA v opisu modula)."""
+    d = np.asarray(diff, dtype=float)
+    if len(d) == 0:
+        return {"median_diff": np.nan, "q1_diff": np.nan, "q3_diff": np.nan,
+                "sd_diff": np.nan, "d_z": np.nan}
+    sd = float(d.std(ddof=1)) if len(d) > 1 else np.nan
+    return {"median_diff": float(np.median(d)), "q1_diff": float(np.percentile(d, 25)),
+            "q3_diff": float(np.percentile(d, 75)), "sd_diff": sd,
+            "d_z": float(d.mean()) / sd if sd and sd > 0 else np.nan}
+
+
 def wilcoxon_holm(pivot, alpha, higher_is_better=True):
     """Parni Wilcoxonovi testi na povprečju metrike po naborih s Holmovim popravkom.
 
     Vrne DataFrame s stolpci: a, b, n (skupni nabori), mean_diff (a - b),
-    wins_a, wins_b, ties, p, p_holm, significant. Zmaga je boljša vrednost:
+    wins_a, wins_b, ties, p, velikost učinka (paired_effect: median_diff, q1_diff,
+    q3_diff, sd_diff, d_z), p_holm, significant. Zmaga je boljša vrednost:
     višja, ali nižja, če higher_is_better=False (logaritemska izguba).
     """
     algos = list(pivot.columns)
@@ -143,7 +169,7 @@ def wilcoxon_holm(pivot, alpha, higher_is_better=True):
             "a": a, "b": b, "n": int(len(both)),
             "mean_diff": float(diff.mean()),
             "wins_a": int((better > 0).sum()), "wins_b": int((better < 0).sum()),
-            "ties": int((diff == 0).sum()), "p": p,
+            "ties": int((diff == 0).sum()), "p": p, **paired_effect(diff),
         })
     out = pd.DataFrame(rows)
     out["p_holm"] = holm(out["p"].values)
@@ -202,9 +228,10 @@ def single_dataset_tests(df, alpha, metric="roc_auc"):
             "a": a, "b": b, "n": int(len(both)),
             "mean_diff": float(diff.mean()),
             "wins_a": int((sign * diff > 0).sum()), "wins_b": int((sign * diff < 0).sum()),
-            "ties": int((diff == 0).sum()), "t": t, "p": p,
+            "ties": int((diff == 0).sum()), "t": t, "p": p, **paired_effect(diff),
         })
-    columns = ["a", "b", "n", "mean_diff", "wins_a", "wins_b", "ties", "t", "p"]
+    columns = ["a", "b", "n", "mean_diff", "wins_a", "wins_b", "ties", "t", "p",
+               "median_diff", "q1_diff", "q3_diff", "sd_diff", "d_z"]
     out = pd.DataFrame(rows, columns=columns)
     out["p_holm"] = holm(out["p"].values)
     out["significant"] = out["p_holm"] < alpha

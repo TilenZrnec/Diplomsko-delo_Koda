@@ -4,6 +4,12 @@ v results/runs/cc18_leakage/DESIGN.md; parametri v config.yaml, razdelek leakage
     python scripts/analyze_leakage.py cc18_leakage --reference medic3_160_leakage
     python scripts/analyze_leakage.py leakage_smoke_local          # tehnični preizkus
 
+Razširitev 2026-12-21 (results/runs/cc18_leakage_ext/DESIGN.md), skupini B in C:
+    python scripts/analyze_leakage.py cc18_leakage_ext --reference medic3_160_leakage \
+        --only saturated --tag saturated                             # B: 29 nasičenih
+    python scripts/analyze_leakage.py cc18_leakage_ext --also cc18_leakage \
+        --reference medic3_160_leakage --tag all                     # C: vseh 64
+
 Kaj izračuna:
   1. Za vsak nabor, algoritem in različico povprečni ROC-AUC čez folde.
   2. padec = ROC-AUC(original) - ROC-AUC(različica), za vsako spremenjeno različico.
@@ -26,6 +32,22 @@ Kaj izračuna:
      sintetičnih podatkih z enakim padcem na obeh straneh dalo napačen sklep -
      šum foldov ga naredi skoraj za met kovanca; spremenjeno 2026-10-21, pred
      vsakim zagonom na pravih podatkih, glej DESIGN.md.)
+
+  6. Velikost učinka (dodano 2026-12-21 po mentorjevih pripombah, pred rezultati
+     razširitve; test in odločitev se ne spremenita): Cohenov d_z = povprečje delta /
+     vzorčni standardni odklon delta čez nabore (Lakens 2013, enačba 6; Cohenove meje
+     0,2/0,5/0,8 so le dogovor, Lakens: »arbitrary«), povprečje, mediana in IQR delta ter
+     prednost temeljnega modela pred CatBoostom (ROC-AUC modela - ROC-AUC CatBoosta,
+     povprečje čez nabore) na izvirni in spremenjeni različici in delež izgubljene
+     prednosti 1 - prednost(različica) / prednost(original) = povprečje delta / prednost(
+     original); le kjer je izvirna prednost pozitivna, pri skupini --only saturated nikoli
+     (majhna prednost, nestabilen delež - DESIGN.md razširitve).
+
+Možnosti za razširitev: --also ZAGON združi še druge zagone (nabori se ne smejo
+prekrivati), --only saturated|nonsaturated obdrži le nabore, ki so v diplomskem zagonu
+(--check-against) nasičeni (najboljši povprečni ROC-AUC >= saturation_threshold) oziroma
+nenasičeni, --tag IME izhodne datoteke poimenuje leakage_IME_*, --out-dir jih zapiše
+drugam (npr. za preizkus).
 
 Preverbe (niso del testa): vse pričakovane vrstice brez napak (nabor, kjer katerikoli
 algoritem v katerikoli različici ni uspel, je iz testa izločen in izpisan); padec
@@ -130,7 +152,7 @@ def fold_deltas(df, leakage, model, arm):
     return (drop.loc[model] - drop.loc[leakage["control"]]).sort_index()
 
 
-def run_tests(per_dataset, leakage, alpha):
+def run_tests(per_dataset, leakage, alpha, allow_share=True):
     rows = []
     models = [leakage["primary"]] + [a for a in leakage["algorithms"]
                                       if a not in (leakage["primary"], leakage["control"])]
@@ -145,6 +167,7 @@ def run_tests(per_dataset, leakage, alpha):
             if len(d) >= MIN_DATASETS:
                 res = stats.wilcoxon(d, zero_method="zsplit", alternative="greater")
                 row["statistic"], row["p"] = float(res.statistic), float(res.pvalue)
+            row.update(effect_sizes(per_dataset, model, arm, allow_share=allow_share))
             block.append(row)
         ps = [r["p"] for r in block]
         adjusted = holm(ps) if not any(np.isnan(ps)) else [np.nan] * len(ps)
@@ -153,6 +176,30 @@ def run_tests(per_dataset, leakage, alpha):
             r["significant"] = bool(ph < alpha) if not np.isnan(ph) else None
         rows += block
     return pd.DataFrame(rows)
+
+
+def effect_sizes(per_dataset, model, arm, allow_share=True):
+    """Velikost učinka za en model in eno različico (točka 6 v opisu modula)."""
+    d = per_dataset[(per_dataset["model"] == model) & (per_dataset["arm"] == arm)]
+    delta = d["delta"]
+    sd = float(delta.std(ddof=1)) if len(delta) > 1 else np.nan
+    lead_original = float((d["auc_original"] - d["control_auc_original"]).mean())
+    lead_arm = float((d["auc_arm"] - d["control_auc_arm"]).mean())
+    share = np.nan
+    if allow_share and lead_original > 0:
+        share = 1.0 - lead_arm / lead_original
+    return {"sd_delta": sd, "d_z": float(delta.mean()) / sd if sd and sd > 0 else np.nan,
+            "q1_delta": float(delta.quantile(0.25)), "q3_delta": float(delta.quantile(0.75)),
+            "iqr_delta": float(delta.quantile(0.75) - delta.quantile(0.25)),
+            "lead_original": lead_original, "lead_arm": lead_arm, "share_lead_lost": share}
+
+
+def saturated_ids(other, threshold):
+    """Nabori, ki so v diplomskem zagonu nasičeni (najboljši povprečni ROC-AUC >= prag)."""
+    csv, _ = resolve_results(other)
+    thesis = pd.read_csv(csv, dtype={"dataset_id": str}, float_precision="round_trip")
+    best = thesis.groupby(["dataset_id", "algorithm"])["roc_auc"].mean().groupby("dataset_id").max()
+    return set(best[best >= threshold].index)
 
 
 def check_against(df, other, label, report):
@@ -180,6 +227,12 @@ def main():
                         help="Diplomski zagon za preverbo izvirne različice (privzeto cc18_v4/combined)")
     parser.add_argument("--reference-check-against", default="medic3_160_v2/combined",
                         help="Diplomski zagon za preverbo reference (privzeto medic3_160_v2/combined)")
+    parser.add_argument("--also", action="append", default=[],
+                        help="Še en zagon testa, ki ga združimo s prvim (lahko večkrat)")
+    parser.add_argument("--only", choices=["saturated", "nonsaturated"], default=None,
+                        help="Le nasičeni oz. nenasičeni nabori po diplomskem zagonu (--check-against)")
+    parser.add_argument("--tag", default=None, help="Izhodne datoteke leakage_TAG_* namesto leakage_*")
+    parser.add_argument("--out-dir", default=None, help="Mapa za izhod (privzeto <zagon>/summary)")
     args = parser.parse_args()
 
     config = load_config()
@@ -190,11 +243,26 @@ def main():
     df_all, run_dir = load_run(args.run, config)
     report(f"Test uhajanja: {os.path.relpath(run_dir, REPO_ROOT)} "
            f"({df_all['base_id'].nunique()} naborov, {len(df_all)} vrstic, {n_folds} foldov)")
+    for other in args.also:
+        df_other, other_dir = load_run(other, config)
+        common = set(df_other["base_id"]) & set(df_all["base_id"])
+        if common:
+            raise SystemExit(f"--also {other}: nabori se prekrivajo s prvim zagonom: {sorted(common)}")
+        report(f"  + {os.path.relpath(other_dir, REPO_ROOT)} ({df_other['base_id'].nunique()} naborov, "
+               f"{len(df_other)} vrstic)")
+        df_all = pd.concat([df_all, df_other], ignore_index=True)
+    if args.only:
+        sat = saturated_ids(args.check_against, config["saturation_threshold"])
+        keep = df_all["base_id"].isin(sat) == (args.only == "saturated")
+        dropped = sorted(set(df_all.loc[~keep, "base_name"]))
+        report(f"  --only {args.only} (prag {config['saturation_threshold']} v {args.check_against}): "
+               f"ostane {df_all.loc[keep, 'base_id'].nunique()} naborov, izpadejo {dropped or 'nobeden'}")
+        df_all = df_all[keep]
     expected = df_all["base_id"].nunique() * len(leakage["arms"]) * len(leakage["algorithms"]) * n_folds
     report(f"  pričakovanih vrstic {expected}, z napako {int(df_all['error'].notna().sum())}")
     df = complete_datasets(df_all, leakage, n_folds, report)
     per_dataset = deltas(df, leakage)
-    tests = run_tests(per_dataset, leakage, alpha)
+    tests = run_tests(per_dataset, leakage, alpha, allow_share=args.only != "saturated")
 
     # Pri 5-kratnem preverjanju je testna množica četrtina učne (popravek variance).
     ratio = 1.0 / (config["n_splits"] - 1)
@@ -253,6 +321,11 @@ def main():
         report(f"      referenca: delta {r['reference_delta']:+.4f}, p(referenca < mediana CC18) = "
                f"{r['reference_p_below_median']:.4g}")
         report(f"      -> {r['verdict']}")
+        share = ("" if np.isnan(r["share_lead_lost"]) else
+                 f", izgubljeno {100 * r['share_lead_lost']:.0f} % prednosti")
+        report(f"      velikost učinka: d_z = {r['d_z']:+.2f}; delta povprečje {r['mean_delta']:+.4f}, "
+               f"IQR [{r['q1_delta']:+.4f}, {r['q3_delta']:+.4f}]; prednost pred "
+               f"{NAMES[leakage['control']]} {r['lead_original']:+.4f} -> {r['lead_arm']:+.4f}{share}")
 
     report()
     report("Preverbe (niso del testa):")
@@ -270,16 +343,17 @@ def main():
             report(f"    {NAMES[r['model']]:11} {NAMES[r['arm']]:20} {r['fold_deltas']}  "
                    f"p={r['corrected_p_two_sided']:.3g}")
 
-    out_dir = os.path.join(run_dir, "summary")
+    out_dir = args.out_dir or os.path.join(run_dir, "summary")
+    prefix = f"leakage_{args.tag}_" if args.tag else "leakage_"
     os.makedirs(out_dir, exist_ok=True)
-    per_dataset.to_csv(os.path.join(out_dir, "leakage_per_dataset.csv"), index=False)
-    tests.to_csv(os.path.join(out_dir, "leakage_tests.csv"), index=False)
+    per_dataset.to_csv(os.path.join(out_dir, prefix + "per_dataset.csv"), index=False)
+    tests.to_csv(os.path.join(out_dir, prefix + "tests.csv"), index=False)
     if len(ref_df):
-        ref_df.to_csv(os.path.join(out_dir, "leakage_reference.csv"), index=False)
+        ref_df.to_csv(os.path.join(out_dir, prefix + "reference.csv"), index=False)
     tex = tests.assign(model=tests["model"].map(NAMES), arm=tests["arm"].map(NAMES))[
         ["model", "arm", "n", "median_delta", "n_positive", "p", "p_holm", "reference_delta",
          "reference_p_below_median"]]
-    with open(os.path.join(out_dir, "leakage_tests.tex"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, prefix + "tests.tex"), "w", encoding="utf-8") as f:
         f.write(to_latex(
             tex, "Test uhajanja: delta = padec temeljnega modela minus padec CatBoosta "
                  "(ROC-AUC), enostranski Wilcoxonov test s Holmovim popravkom; Medic3: delta "
@@ -287,9 +361,9 @@ def main():
             "tab:uhajanje", floatfmt=".4f",
             column_names=["Model", "Različica", "n", "Mediana delta", "delta > 0", "p",
                           "p (Holm)", "Medic3 delta", "p (Medic3 manjši)"]))
-    with open(os.path.join(out_dir, "leakage_report.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, prefix + "report.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(report.lines) + "\n")
-    print(f"\nZapisano v {os.path.relpath(out_dir, REPO_ROOT)}/leakage_*")
+    print(f"\nZapisano v {os.path.relpath(out_dir, REPO_ROOT)}/{prefix}*")
 
 
 if __name__ == "__main__":

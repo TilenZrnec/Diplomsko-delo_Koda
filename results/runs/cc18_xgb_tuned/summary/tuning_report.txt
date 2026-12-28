@@ -3,36 +3,36 @@ Poskus uglaševanja: results/runs/cc18_xgb_tuned proti results/runs/cc18_v4/comb
   isti foldi kot v referenci: True; privzeti XGBoost v zagonu = referenca na 693 od 1020 foldov, največja razlika 1.1e-16
 
 == roc_auc ==
-  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 61, slabši na 7, povprečna razlika +0.0083, mediana +0.0016, Wilcoxon p = 1.6e-10
+  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 61, slabši na 7, povprečna razlika +0.0083, mediana +0.0016, IQR [+0.0003, +0.0101], d_z +0.62, Wilcoxon p = 1.6e-10
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.9395 / 1.44, TabICL 0.9370 / 1.96, CatBoost 0.9255 / 3.81, XGBoost (uglašeni) 0.9260 / 3.85, LightGBM 0.9193 / 5.32, XGBoost (privzeti) 0.9177 / 5.63, Naključni gozd 0.9160 / 5.99
     zaostanek za TabPFN-3.5: privzeti 0.0218, uglašeni 0.0135, zaprto 38 %; uglašeni pred TabPFN-3.5 na 2
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 2:66 p_Holm 8.5e-12; TabICL 6:62 p_Holm 1.3e-09; CatBoost 30:38 p_Holm 0.52; LightGBM 58:10 p_Holm 5.9e-08; XGBoost (privzeti) 61:7 p_Holm 7.9e-10; Naključni gozd 57:11 p_Holm 4.7e-07
-  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 33, slabši na 3, povprečna razlika +0.0141, mediana +0.0066, Wilcoxon p = 1.9e-08
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 2:66 p_Holm 8.5e-12 d_z -0.81; TabICL 6:62 p_Holm 1.3e-09 d_z -0.70; CatBoost 30:38 p_Holm 0.52 d_z +0.07; LightGBM 58:10 p_Holm 5.9e-08 d_z +0.57; XGBoost (privzeti) 61:7 p_Holm 7.9e-10 d_z +0.62; Naključni gozd 57:11 p_Holm 4.7e-07 d_z +0.41
+  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 33, slabši na 3, povprečna razlika +0.0141, mediana +0.0066, IQR [+0.0029, +0.0253], d_z +0.91, Wilcoxon p = 1.9e-08
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.8869 / 1.25, TabICL 0.8830 / 2.08, CatBoost 0.8645 / 3.78, XGBoost (uglašeni) 0.8644 / 3.92, LightGBM 0.8541 / 5.33, Naključni gozd 0.8511 / 5.72, XGBoost (privzeti) 0.8503 / 5.92
     zaostanek za TabPFN-3.5: privzeti 0.0367, uglašeni 0.0225, zaprto 39 %; uglašeni pred TabPFN-3.5 na 0
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 0:36 p_Holm 1.7e-10; TabICL 3:33 p_Holm 1.5e-07; CatBoost 15:21 p_Holm 0.67; LightGBM 31:5 p_Holm 3.9e-06; XGBoost (privzeti) 33:3 p_Holm 9.3e-08; Naključni gozd 29:7 p_Holm 0.00047
-  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 28, slabši na 4, povprečna razlika +0.0018, mediana +0.0003, Wilcoxon p = 2e-06
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 0:36 p_Holm 1.7e-10 d_z -1.29; TabICL 3:33 p_Holm 1.5e-07 d_z -1.08; CatBoost 15:21 p_Holm 0.67 d_z -0.01; LightGBM 31:5 p_Holm 3.9e-06 d_z +0.75; XGBoost (privzeti) 33:3 p_Holm 9.3e-08 d_z +0.91; Naključni gozd 29:7 p_Holm 0.00047 d_z +0.50
+  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 28, slabši na 4, povprečna razlika +0.0018, mediana +0.0003, IQR [+0.0001, +0.0010], d_z +0.33, Wilcoxon p = 2e-06
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.9987 / 1.66, TabICL 0.9978 / 1.81, XGBoost (uglašeni) 0.9954 / 3.78, CatBoost 0.9942 / 3.84, LightGBM 0.9925 / 5.31, XGBoost (privzeti) 0.9936 / 5.31, Naključni gozd 0.9889 / 6.28
     zaostanek za TabPFN-3.5: privzeti 0.0050, uglašeni 0.0033, zaprto 35 %; uglašeni pred TabPFN-3.5 na 2
 
 == accuracy ==
-  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 57, slabši na 10, povprečna razlika +0.0068, mediana +0.0033, Wilcoxon p = 1.7e-08
+  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 57, slabši na 10, povprečna razlika +0.0068, mediana +0.0033, IQR [+0.0006, +0.0077], d_z +0.63, Wilcoxon p = 1.7e-08
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.8976 / 1.47, TabICL 0.8930 / 2.14, CatBoost 0.8731 / 4.12, XGBoost (uglašeni) 0.8731 / 4.13, LightGBM 0.8672 / 4.98, Naključni gozd 0.8631 / 5.45, XGBoost (privzeti) 0.8664 / 5.71
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 3:65 p_Holm 1.6e-11; TabICL 9:59 p_Holm 8.2e-09; CatBoost 31:35 p_Holm 0.4; LightGBM 46:21 p_Holm 0.00082; XGBoost (privzeti) 57:10 p_Holm 6.7e-08; Naključni gozd 47:21 p_Holm 0.00051
-  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 30, slabši na 6, povprečna razlika +0.0080, mediana +0.0043, Wilcoxon p = 4.7e-05
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 3:65 p_Holm 1.6e-11 d_z -0.76; TabICL 9:59 p_Holm 8.2e-09 d_z -0.68; CatBoost 31:35 p_Holm 0.4 d_z +0.01; LightGBM 46:21 p_Holm 0.00082 d_z +0.40; XGBoost (privzeti) 57:10 p_Holm 6.7e-08 d_z +0.63; Naključni gozd 47:21 p_Holm 0.00051 d_z +0.42
+  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 30, slabši na 6, povprečna razlika +0.0080, mediana +0.0043, IQR [+0.0009, +0.0110], d_z +0.64, Wilcoxon p = 4.7e-05
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.8221 / 1.31, TabICL 0.8165 / 2.18, CatBoost 0.7923 / 4.19, XGBoost (uglašeni) 0.7920 / 4.22, LightGBM 0.7859 / 5.01, Naključni gozd 0.7813 / 5.21, XGBoost (privzeti) 0.7840 / 5.88
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 1:35 p_Holm 3.5e-10; TabICL 4:32 p_Holm 5.1e-06; CatBoost 17:18 p_Holm 0.77; LightGBM 24:11 p_Holm 0.016; XGBoost (privzeti) 30:6 p_Holm 0.00019; Naključni gozd 23:13 p_Holm 0.015
-  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 27, slabši na 4, povprečna razlika +0.0054, mediana +0.0022, Wilcoxon p = 1.3e-05
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 1:35 p_Holm 3.5e-10 d_z -0.78; TabICL 4:32 p_Holm 5.1e-06 d_z -0.71; CatBoost 17:18 p_Holm 0.77 d_z -0.02; LightGBM 24:11 p_Holm 0.016 d_z +0.48; XGBoost (privzeti) 30:6 p_Holm 0.00019 d_z +0.64; Naključni gozd 23:13 p_Holm 0.015 d_z +0.41
+  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 27, slabši na 4, povprečna razlika +0.0054, mediana +0.0022, IQR [+0.0006, +0.0052], d_z +0.62, Wilcoxon p = 1.3e-05
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.9825 / 1.66, TabICL 0.9789 / 2.09, XGBoost (uglašeni) 0.9644 / 4.03, CatBoost 0.9639 / 4.05, LightGBM 0.9587 / 4.94, XGBoost (privzeti) 0.9591 / 5.52, Naključni gozd 0.9550 / 5.72
 
 == log_loss ==
-  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 65, slabši na 3, povprečna razlika -0.0729, mediana -0.0266, Wilcoxon p = 1.6e-12
+  vsi (68): uglašeni proti privzetemu XGBoost: boljši na 65, slabši na 3, povprečna razlika -0.0729, mediana -0.0266, IQR [-0.0799, -0.0077], d_z -0.53, Wilcoxon p = 1.6e-12
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.2326 / 1.35, TabICL 0.2413 / 1.96, XGBoost (uglašeni) 0.3016 / 3.71, CatBoost 0.3036 / 3.74, XGBoost (privzeti) 0.3745 / 5.43, LightGBM 0.3634 / 5.51, Naključni gozd 0.4972 / 6.31
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 2:66 p_Holm 7.5e-12; TabICL 5:63 p_Holm 1.1e-10; CatBoost 27:41 p_Holm 0.15; LightGBM 62:6 p_Holm 3.4e-10; XGBoost (privzeti) 65:3 p_Holm 7.8e-12; Naključni gozd 63:5 p_Holm 1.1e-10
-  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 36, slabši na 0, povprečna razlika -0.1214, mediana -0.0699, Wilcoxon p = 2.9e-11
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 2:66 p_Holm 7.5e-12 d_z +0.80; TabICL 5:63 p_Holm 1.1e-10 d_z +0.76; CatBoost 27:41 p_Holm 0.15 d_z -0.05; LightGBM 62:6 p_Holm 3.4e-10 d_z -0.69; XGBoost (privzeti) 65:3 p_Holm 7.8e-12 d_z -0.53; Naključni gozd 63:5 p_Holm 1.1e-10 d_z -0.33
+  nenasičeni (36): uglašeni proti privzetemu XGBoost: boljši na 36, slabši na 0, povprečna razlika -0.1214, mediana -0.0699, IQR [-0.1614, -0.0220], d_z -0.70, Wilcoxon p = 2.9e-11
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.3930 / 1.14, TabICL 0.4059 / 2.11, CatBoost 0.4755 / 3.50, XGBoost (uglašeni) 0.4765 / 3.81, LightGBM 0.5640 / 5.56, XGBoost (privzeti) 0.5979 / 5.92, Naključni gozd 0.7257 / 5.97
-    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 0:36 p_Holm 1.7e-10; TabICL 3:33 p_Holm 4.3e-08; CatBoost 11:25 p_Holm 0.025; LightGBM 33:3 p_Holm 6.7e-08; XGBoost (privzeti) 36:0 p_Holm 1.7e-10; Naključni gozd 32:4 p_Holm 1.6e-06
-  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 29, slabši na 3, povprečna razlika -0.0184, mediana -0.0125, Wilcoxon p = 5.1e-08
+    Wilcoxon + Holm (6 primerjav): TabPFN-3.5 0:36 p_Holm 1.7e-10 d_z +0.79; TabICL 3:33 p_Holm 4.3e-08 d_z +0.73; CatBoost 11:25 p_Holm 0.025 d_z +0.02; LightGBM 33:3 p_Holm 6.7e-08 d_z -0.81; XGBoost (privzeti) 36:0 p_Holm 1.7e-10 d_z -0.70; Naključni gozd 32:4 p_Holm 1.6e-06 d_z -0.31
+  nasičeni (32): uglašeni proti privzetemu XGBoost: boljši na 29, slabši na 3, povprečna razlika -0.0184, mediana -0.0125, IQR [-0.0258, -0.0027], d_z -0.75, Wilcoxon p = 5.1e-08
     povprečje / povprečni rang (7 algoritmov): TabPFN-3.5 0.0522 / 1.59, TabICL 0.0560 / 1.78, XGBoost (uglašeni) 0.1048 / 3.59, CatBoost 0.1102 / 4.00, XGBoost (privzeti) 0.1232 / 4.88, LightGBM 0.1377 / 5.47, Naključni gozd 0.2402 / 6.69
 
 == zmagovalne nastavitve (fold = ena izbira) ==

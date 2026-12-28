@@ -13,8 +13,18 @@ Pari: naši privzeti CatBoost, LightGBM, XGBoost in naključni gozd ter naš ugl
 XGBoost proti njihovim uglašenim istim algoritmom; naš TabPFN-3.5 proti njihovemu
 TabPFN v2 (privzeti, ne PHE). Za vsak par: povprečje in mediana razlike (naš -
 objavljeni), Pearsonov in Spearmanov koeficient čez množice, število množic, kjer
-je naš višji ali nižji za več kot MARGIN; isto po domenah. Opisna primerjava, brez
-testov: protokola se razlikujeta (uglaševanje, delitve), zato enakosti ne pričakujemo.
+je naš višji ali nižji za več kot MARGIN; isto po domenah.
+
+Značilnost in velikost učinka (dodano 2026-12-21 na mentorjevo vprašanje k tabeli
+po domenah): za vsak par dvostranski Wilcoxonov test predznačenih rangov na
+parnih razlikah po množicah (zsplit, kot src/stats.py), Holmov popravek čez šest
+parov znotraj iste skupine (skupaj oz. ena domena), ter porazdelitev razlik
+(kvartila, sd) in Cohenov d_z = povprečje / sd razlik (src.stats.paired_effect,
+Lakens 2013). Pri manj kot MIN_TEST množicah testa ne naredimo (p prazen). Branje:
+protokola se razlikujeta (objavljeni ansambli so uglašeni, delitve so druge), zato
+enakosti ne pričakujemo; značilna razlika pove le, da je odmik sistematičen, o
+skladnosti pa odločata njegova velikost (absolutna razlika, d_z) in korelacija.
+Po domenah je množic malo (4 do 16), zato imajo testi tam majhno moč.
 
 Zagon (iz korena repozitorija):
     python scripts/compare_literature.py
@@ -34,6 +44,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
 from src.config import load_config  # noqa: E402
+from src.stats import holm, paired_effect  # noqa: E402
 from src.summary import resolve_results  # noqa: E402
 
 # (naš algoritem, stolpec v objavljeni tabeli)
@@ -44,6 +55,7 @@ DEFAULT_TREES = ["catboost", "lightgbm", "xgboost", "random_forest"]
 DOMAINS = ["Medicina in biologija", "Slike in signali", "Računalništvo in besedila",
            "Poslovanje in družba", "Naravoslovje in tehnika", "Igre in umetni podatki"]
 MARGIN = 0.01
+MIN_TEST = 5     # najmanj množic za Wilcoxonov test (kot src/stats.py)
 ALL = "Skupaj"
 
 
@@ -95,10 +107,19 @@ def per_dataset_table(ours, published, datasets, domains):
     return out
 
 
-def summarise(table, label):
+def wilcoxon(ours, published):
+    """Dvostranski Wilcoxonov test (zsplit); NaN, če je množic premalo."""
+    d = ours - published
+    if len(d) < MIN_TEST:
+        return np.nan
+    return 1.0 if np.allclose(d, 0) else float(stats.wilcoxon(ours, published, zero_method="zsplit").pvalue)
+
+
+def summarise(table, label, alpha):
     rows = []
     for algo, col in PAIRS:
         o, p, d = table[algo], table[algo + "_published"], table[algo + "_diff"]
+        e = paired_effect(d)
         rows.append({
             "group": label, "algorithm": algo, "published": col, "n": int(len(table)),
             "ours_mean": o.mean(), "published_mean": p.mean(), "diff_mean": d.mean(),
@@ -106,7 +127,15 @@ def summarise(table, label):
             "pearson": stats.pearsonr(o, p).statistic if len(table) > 2 else np.nan,
             "spearman": stats.spearmanr(o, p).statistic if len(table) > 2 else np.nan,
             "n_above": int((d > MARGIN).sum()), "n_below": int((d < -MARGIN).sum()),
+            "diff_q1": e["q1_diff"], "diff_q3": e["q3_diff"], "diff_sd": e["sd_diff"], "d_z": e["d_z"],
+            "p": wilcoxon(o, p),
         })
+    tested = [r for r in rows if not np.isnan(r["p"])]
+    for r, ph in zip(tested, holm([r["p"] for r in tested])):
+        r["p_holm"] = float(ph)
+    for r in rows:
+        r.setdefault("p_holm", np.nan)
+        r["significant"] = bool(r["p_holm"] < alpha)
     return rows
 
 
@@ -133,9 +162,10 @@ def main():
         raise SystemExit(f"Neznane domene: {unknown}")
 
     table = per_dataset_table(ours, published, datasets, domains)
-    overall = pd.DataFrame(summarise(table, ALL))
+    alpha = config["alpha"]
+    overall = pd.DataFrame(summarise(table, ALL, alpha))
     by_domain = pd.DataFrame([r for dom in DOMAINS if (table["domain"] == dom).any()
-                              for r in summarise(table[table["domain"] == dom], dom)])
+                              for r in summarise(table[table["domain"] == dom], dom, alpha)])
 
     report = Report()
     report(f"Skladnost z objavljenimi rezultati: {os.path.relpath(run_dir, REPO_ROOT)} "
@@ -150,6 +180,12 @@ def main():
                f"[{r['diff_min']:+.4f}, {r['diff_max']:+.4f}]  Pearson {r['pearson']:.4f}  "
                f"Spearman {r['spearman']:.4f}  > +{MARGIN}: {r['n_above']}  < -{MARGIN}: {r['n_below']}")
     report()
+    report(f"Velikost učinka in značilnost, skupaj (Wilcoxon, Holm čez {len(PAIRS)} parov, alfa {alpha}):")
+    for _, r in overall.iterrows():
+        report(f"  {r['algorithm']:14} razlika {r['diff_mean']:+.4f}, mediana {r['diff_median']:+.4f}, "
+               f"IQR [{r['diff_q1']:+.4f}, {r['diff_q3']:+.4f}], d_z {r['d_z']:+.2f}, "
+               f"p_Holm {r['p_holm']:.2g}{' *' if r['significant'] else ''}")
+    report()
     report("Po domenah (povprečna razlika naš - objavljeni):")
     report(f"  {'domena':26} {'n':>3} " + " ".join(f"{a:>14}" for a, _ in PAIRS))
     for dom in DOMAINS + [ALL]:
@@ -158,6 +194,21 @@ def main():
             continue
         diffs = sub.set_index("algorithm")["diff_mean"]
         report(f"  {dom:26} {int(sub['n'].iloc[0]):3d} " + " ".join(f"{diffs[a]:+14.4f}" for a, _ in PAIRS))
+    report()
+    report(f"Po domenah, d_z / p_Holm (Holm čez {len(PAIRS)} parov v domeni; '-' = manj kot {MIN_TEST} množic, "
+           f"* = značilno):")
+    report(f"  {'domena':26} {'n':>3} " + " ".join(f"{a:>14}" for a, _ in PAIRS))
+    for dom in DOMAINS + [ALL]:
+        sub = overall if dom == ALL else by_domain[by_domain["group"] == dom]
+        if sub.empty:
+            continue
+        sub = sub.set_index("algorithm")
+        cells = []
+        for a, _ in PAIRS:
+            r = sub.loc[a]
+            ph = "-" if np.isnan(r["p_holm"]) else f"{r['p_holm']:.2g}" + ("*" if r["significant"] else "")
+            cells.append(f"{r['d_z']:+.2f}/{ph}".rjust(14))
+        report(f"  {dom:26} {int(sub['n'].iloc[0]):3d} " + " ".join(cells))
     report()
     report(f"Privzeti ansambli za več kot {MARGIN} nad objavljenimi uglašenimi:")
     for algo in DEFAULT_TREES:
