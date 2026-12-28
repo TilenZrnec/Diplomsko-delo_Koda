@@ -1,0 +1,35 @@
+Test uhajanja: results/runs/cc18_leakage_ext (30 naborov, 1350 vrstic, 5 foldov)
+  + results/runs/cc18_leakage (34 naborov, 1530 vrstic)
+  pričakovanih vrstic 2880, z napako 0
+
+Rezultat (enostranski Wilcoxon, H1: delta > 0; Holm znotraj modela; alpha 0.05):
+  TabPFN-3.5  monotona preslikava  n=64  mediana delta +0.0001  delta>0 na 46/64  p=6.431e-07  p_Holm=1.286e-06
+      referenca: delta -0.0002, p(referenca < mediana CC18) = 0.03147
+      -> značilen, delta na referenci pa značilno manjši od mediane CC18: skladno s pomnjenjem (ni dokaz)
+      velikost učinka: d_z = +0.60; delta povprečje +0.0020, IQR [+0.0000, +0.0031]; prednost pred CatBoost +0.0141 -> +0.0120, izgubljeno 14 % prednosti
+  TabPFN-3.5  preslikava s šumom   n=64  mediana delta +0.0000  delta>0 na 33/64  p=0.07477  p_Holm=0.07477
+      referenca: delta -0.0004, p(referenca < mediana CC18) = 0.1697
+      -> ni značilen: ni dokazov za pomnjenje vrednosti
+      velikost učinka: d_z = +0.28; delta povprečje +0.0030, IQR [-0.0012, +0.0040]; prednost pred CatBoost +0.0141 -> +0.0110, izgubljeno 22 % prednosti
+  TabICL      monotona preslikava  n=64  mediana delta +0.0002  delta>0 na 50/64  p=1.998e-07  p_Holm=3.995e-07
+      referenca: delta -0.0012, p(referenca < mediana CC18) = 0.006384
+      -> značilen, delta na referenci pa značilno manjši od mediane CC18: skladno s pomnjenjem (ni dokaz)
+      velikost učinka: d_z = +0.51; delta povprečje +0.0020, IQR [+0.0000, +0.0020]; prednost pred CatBoost +0.0116 -> +0.0096, izgubljeno 17 % prednosti
+  TabICL      preslikava s šumom   n=64  mediana delta +0.0000  delta>0 na 35/64  p=0.02295  p_Holm=0.02295
+      referenca: delta +0.0059, p(referenca < mediana CC18) = 0.9998
+      -> značilen, a delta na referenci ni značilno manjši od mediane CC18: ne moremo ga ločiti od splošne občutljivosti na preslikavo
+      velikost učinka: d_z = +0.28; delta povprečje +0.0027, IQR [-0.0008, +0.0058]; prednost pred CatBoost +0.0116 -> +0.0088, izgubljeno 24 % prednosti
+
+Preverbe (niso del testa):
+  padec kontrole (CatBoost) pri monotoni preslikavi: mediana +0.00e+00, največji |padec| 1.35e-03
+  izvirna različica, CatBoost: 320 učenj, enakih 315, največja |razlika| 2.86e-03 (proti cc18_v4/combined)
+  izvirna različica, TabICL: 320 učenj, enakih 212, največja |razlika| 4.39e-03 (proti cc18_v4/combined)
+  izvirna različica, TabPFN-3.5: 320 učenj, enakih 313, največja |razlika| 9.31e-05 (proti cc18_v4/combined)
+  referenca, izvirna, CatBoost: 5 učenj, enakih 5, največja |razlika| 0.00e+00 (proti medic3_160_v2/combined)
+  referenca, izvirna, TabICL: 5 učenj, enakih 0, največja |razlika| 1.89e-08 (proti medic3_160_v2/combined)
+  referenca, izvirna, TabPFN-3.5: 5 učenj, enakih 5, največja |razlika| 0.00e+00 (proti medic3_160_v2/combined)
+  referenca po foldih (delta; popravljeni t-test je le informativen):
+    TabICL      monotona preslikava  -0.0018 -0.0010 -0.0015 -0.0007 -0.0007  p=0.0241
+    TabICL      preslikava s šumom   +0.0053 +0.0050 +0.0060 +0.0066 +0.0066  p=0.000304
+    TabPFN-3.5  monotona preslikava  -0.0000 -0.0004 -0.0003 -0.0001 -0.0000  p=0.226
+    TabPFN-3.5  preslikava s šumom   -0.0005 -0.0012 -0.0004 +0.0000 +0.0002  p=0.349

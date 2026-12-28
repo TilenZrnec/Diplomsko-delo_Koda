@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Test uhajanja: delta = padec temeljnega modela minus padec CatBoosta (ROC-AUC), enostranski Wilcoxonov test s Holmovim popravkom; Medic3: delta in enostranski popravljeni t-test, ali je manjši od mediane na CC18.}
+\label{tab:uhajanje}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Model & Različica & n & Mediana delta & delta > 0 & p & p (Holm) & Medic3 delta & p (Medic3 manjši) \\
+\hline
+TabPFN-3.5 & monotona preslikava & 64 & 0.0001 & 46 & 0.0000 & 0.0000 & -0.0002 & 0.0315 \\
+TabPFN-3.5 & preslikava s šumom & 64 & 0.0000 & 33 & 0.0748 & 0.0748 & -0.0004 & 0.1697 \\
+TabICL & monotona preslikava & 64 & 0.0002 & 50 & 0.0000 & 0.0000 & -0.0012 & 0.0064 \\
+TabICL & preslikava s šumom & 64 & 0.0000 & 35 & 0.0230 & 0.0230 & 0.0059 & 0.9998 \\
+\hline
+\end{tabular}
+\end{table}

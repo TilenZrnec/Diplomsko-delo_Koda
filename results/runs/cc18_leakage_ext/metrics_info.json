@@ -1,0 +1,17 @@
+{
+  "results_csv": "results/runs/cc18_leakage_ext/results.csv",
+  "computed_by": {
+    "script": "scripts/compute_metrics.py",
+    "git_commit": "7c9e5f7",
+    "git_dirty": false,
+    "scikit_learn": "1.9.1"
+  },
+  "timestamp": "2026-12-28T16:48:21+01:00",
+  "fits": 1350,
+  "fits_failed": 0,
+  "fits_scored": 1350,
+  "missing_prediction_files": [],
+  "max_abs_roc_auc_diff": 2.4922609198618773e-08,
+  "max_row_sum_error": 2.890374162234366e-07,
+  "tolerance": 0.001
+}

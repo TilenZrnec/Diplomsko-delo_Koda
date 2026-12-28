@@ -66,7 +66,7 @@ rerun plus the earlier run.
 | `subset_v4_local` | 3 datasets, RF + XGBoost, Kremen: check of the out-of-the-box fix; `diagnostics/audit_defaults.txt` = audit of all six | evidence only, not thesis results |
 | `cc18_leakage` (Arnes H100, job `20724058`, 2026-10-21) | **leakage test**: 34 non-saturated CC18 sets × 3 arms (original, monotone warp, warp + noise) × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1530 rows, 0 errors; `DESIGN.md` = the pre-registered design with sources; `PROVENANCE.md` = receipts, checks, result; `summary/leakage_*` = the pre-registered analysis; `diagnostics/perturbation_check.csv` = data-only check of the arms; `metrics.csv` | thesis results of experiment 3 (with `medic3_160_leakage`) |
 | `medic3_160_leakage` (Arnes, jobs `20724059`/`20724060`, 2026-10-21/22) | leakage-test reference: Medic3-160 × the same 3 arms, 45 rows, 0 errors (FMs on GPU, CatBoost on the CPU partition); `PROVENANCE.md`, `metrics.csv` | reference for `cc18_leakage` |
-| `cc18_leakage_ext` (Arnes, H100; CIFAR_10 on SXM; submitted 2026-12-21 at `5e822e9`: jobs `22819833` = sets 0–25, `22819837` = 26–28 mnist/Devnagari/Fashion, `22819838` = 29 CIFAR_10; running) | **leakage-test extension** after the mentor's review: the same design on the other 30 CC18 sets with a numeric attribute (29 saturated + CIFAR_10) × 3 arms × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1350 rows expected; `DESIGN.md` = pre-registered extension (groups: saturated 29, all 64; effect sizes, Lakens 2013 d_z); `diagnostics/perturbation_check.csv` = data-only check (30/30 OK) | thesis results of experiment 3 together with `cc18_leakage` and `medic3_160_leakage` |
+| `cc18_leakage_ext` (Arnes H100, CIFAR_10 on SXM; jobs `22819833` = sets 0–25, `22819837` = 26–28 mnist/Devnagari/Fashion, `22819838` = 29 CIFAR_10; 2026-12-21/22 from `5e822e9`, merged on Arnes `9b4cf88`, checked 2026-12-28) | **leakage-test extension** after the mentor's review: the same design on the other 30 CC18 sets with a numeric attribute (29 saturated + CIFAR_10) × 3 arms × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1350 rows, 0 errors; `DESIGN.md` = pre-registered extension (groups: A = the original 34, B = saturated 29, C = all 64; effect sizes, Lakens 2013 d_z); `PROVENANCE.md` = receipts, checks, result; `summary/leakage_saturated_*` (B) and `summary/leakage_all_*` (C); `diagnostics/perturbation_check.csv` = data-only check (30/30 OK); `metrics.csv` | thesis results of experiment 3 together with `cc18_leakage` and `medic3_160_leakage` |
 | `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only, jobs `22446817`–`22446820`, 2026-12-11/12, from `96a3d6d`) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows), Medic3-220 and Medic3-160 (90 each), 0 errors; `metrics.csv`, results and checks in each `PROVENANCE.md` | numbers for the mentor's questions; their place in the thesis is decided with him |
 | `subset_xgb_tuned_local` | 3 datasets (credit-g, diabetes, sick), `xgboost_tuned`, Kremen: pilot of the tuning experiment before Arnes | evidence only |
 | `subset_boost_lr005_local` | 3 datasets (credit-g, diabetes, sick), default XGBoost and LightGBM + the four `boost_lr005` variants, Kremen: pilot of step 9 before Arnes | evidence only |
@@ -1139,6 +1139,16 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
    influence. Both runs merged on Arnes (`de03198`), receipts `98332d1`,
    predictions on Kremen verified (`compute_metrics.py`, both runs), USB and
    laptop copies by the user. Next: tell the supervisor; thesis section.
+   **Extension `cc18_leakage_ext` (mentor's review, pre-registered 2026-12-21 in
+   its `DESIGN.md`, run 2026-12-21/22, analysed 2026-12-28; numbers in its
+   `PROVENANCE.md`):** 1350 rows, 0 errors. Group B (29 saturated): TabPFN-3.5
+   loses nothing extra (p_Holm 0.10 / 0.96, d_z +0.13 / −0.09, Δ ≈ 0); TabICL warp
+   significant but tiny (mean Δ +0.0003, d_z +0.31, "consistent, not proof").
+   Group C (all 64): warp stays "consistent with memorisation (not proof)" for
+   both (TabPFN d_z +0.60, 14 % of the lead lost; TabICL +0.51, 17 %); TabPFN's
+   noise arm is no longer significant (p_Holm 0.075). The effect comes from the
+   non-saturated sets; the ceiling near ROC-AUC 1 means group B cannot show its
+   absence. Group A (unchanged) with effect sizes: TabPFN d_z +0.95 / +0.42.
    History of the step follows. The pre-registration is
    `results/runs/cc18_leakage/DESIGN.md` (Slovenian; every decision with its
    source and page) — read it before touching the test.
