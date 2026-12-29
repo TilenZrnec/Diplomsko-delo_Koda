@@ -1,0 +1,58 @@
+{
+  "note": "results.csv = rows of 'new' for the algorithms in 'take' (renamed; original name in source_algorithm) + rows of 'base' for the algorithms not replaced",
+  "combined_by": {
+    "script": "scripts/combine_runs.py",
+    "git_commit": "2f18119",
+    "git_dirty": true
+  },
+  "new": {
+    "run": "cc18_boost_lr005",
+    "git_commit": "96a3d6d",
+    "take": {
+      "xgboost_lr005_n200": "xgboost",
+      "lightgbm_lr005_n200": "lightgbm"
+    },
+    "algorithms": [
+      "lightgbm",
+      "xgboost"
+    ],
+    "rows": 2160
+  },
+  "base": {
+    "run": "cc18_v4/combined",
+    "git_commit": {
+      "new": {
+        "run": "cc18_v4",
+        "git_commit": "8b601d1",
+        "algorithms": [
+          "random_forest",
+          "xgboost"
+        ]
+      },
+      "base": {
+        "run": "cc18_v3",
+        "git_commit": "69cc51e",
+        "algorithms": [
+          "catboost",
+          "lightgbm",
+          "tabicl",
+          "tabpfn"
+        ]
+      }
+    },
+    "algorithms": [
+      "catboost",
+      "random_forest",
+      "tabicl",
+      "tabpfn"
+    ],
+    "rows": 4320
+  },
+  "split_config": {
+    "random_state": 42,
+    "n_splits": 5,
+    "n_repeats": 3
+  },
+  "rows": 6480,
+  "datasets": 72
+}

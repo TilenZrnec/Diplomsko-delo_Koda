@@ -1,0 +1,31 @@
+Prednost temeljnih modelov: results/runs/cc18_boost_lr005/combined + results/datasets/cc18.csv
+  naborov 72, nenasičenih 37; prednost > 0 na 70
+  vsi: mediana prednosti +0.0061, povprečje +0.0127
+    <= 10000 učnih primerov: 60 naborov, mediana prednosti +0.0072, prednost > 0 na 58, TabPFN-3.5 > CatBoost na 57
+    > 10000 učnih primerov: 12 naborov, mediana prednosti +0.0047, prednost > 0 na 12, TabPFN-3.5 > CatBoost na 12
+  nenasičeni: mediana prednosti +0.0173, povprečje +0.0212
+    <= 10000 učnih primerov: 32 naborov, mediana prednosti +0.0185, prednost > 0 na 32, TabPFN-3.5 > CatBoost na 31
+    > 10000 učnih primerov: 5 naborov, mediana prednosti +0.0086, prednost > 0 na 5, TabPFN-3.5 > CatBoost na 5
+  nasičeni: med binarnimi 10 od 35, med večrazrednimi 25 od 37
+
+Spearmanov koeficient (prednost proti lastnosti), Holm čez lastnosti znotraj podmnožice:
+  vsi        n=72  število primerov               rho=-0.204  p=0.0854  p_Holm=0.256
+  vsi        n=72  število atributov              rho=-0.260  p=0.0274  p_Holm=0.11
+  vsi        n=72  število razredov               rho=-0.390  p=0.00071  p_Holm=0.00355  *
+  vsi        n=72  delež kategoričnih atributov   rho=+0.019  p=0.873  p_Holm=1
+  vsi        n=72  delež manjkajočih vrednosti    rho=+0.081  p=0.5  p_Holm=1
+  nenasičeni n=37  število primerov               rho=-0.179  p=0.29  p_Holm=1
+  nenasičeni n=37  število atributov              rho=-0.067  p=0.695  p_Holm=1
+  nenasičeni n=37  število razredov               rho=+0.080  p=0.639  p_Holm=1
+  nenasičeni n=37  delež kategoričnih atributov   rho=+0.020  p=0.908  p_Holm=1
+  nenasičeni n=37  delež manjkajočih vrednosti    rho=+0.092  p=0.588  p_Holm=1
+
+Največja in najmanjša prednost (nenasičeni):
+  spambase                            +0.0035  primerov   4601  atributov    57  razredov   2
+  adult                               +0.0040  primerov  48842  atributov    14  razredov   2
+  credit-approval                     +0.0043  primerov    690  atributov    15  razredov   2
+  jm1                                 +0.0429  primerov  10885  atributov    21  razredov   2
+  cylinder-bands                      +0.0476  primerov    540  atributov    37  razredov   2
+  vehicle                             +0.0478  primerov    846  atributov    18  razredov   4
+  madelon                             +0.0499  primerov   2600  atributov   500  razredov   2
+  GesturePhaseSegmentationProcessed   +0.0767  primerov   9873  atributov    32  razredov   5

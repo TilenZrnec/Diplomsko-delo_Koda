@@ -19,9 +19,23 @@ zagona (`sources.json` pove, od kod je kateri algoritem).
 
 | Mapa | Kaj je |
 |---|---|
-| `cc18_v4/combined/` | CC18, vseh šest algoritmov: RandomForest in XGBoost iz `cc18_v4`, ostali štirje iz `cc18_v3` |
-| `medic3_raw_v2/combined/` | Medic3 (220 razredov), vseh šest: RandomForest in XGBoost iz `medic3_raw_v2`, ostali iz `medic3_raw` |
-| `medic3_160_v2/combined/` | Medic3 (160 razredov), vseh šest: RandomForest in XGBoost iz `medic3_160_v2`, ostali iz `medic3_160` |
+| `cc18_boost_lr005/combined/` | CC18, vseh šest algoritmov glavnega protokola: XGBoost in LightGBM s stopnjo učenja 0,05 in 200 drevesi iz `cc18_boost_lr005`, ostali štirje s privzetimi nastavitvami iz `cc18_v4/combined` |
+| `medic3_raw_boost_lr005/combined/` | isto za Medic3 (220 razredov); ostali štirje iz `medic3_raw_v2/combined` |
+| `medic3_160_boost_lr005/combined/` | isto za Medic3 (160 razredov); ostali štirje iz `medic3_160_v2/combined` |
+
+Glavni protokol od 2026-12-29: privzete oziroma priporočene nastavitve. V teh treh
+tabelah se različici `xgboost_lr005_n200` in `lightgbm_lr005_n200` imenujeta
+`xgboost` in `lightgbm`; izvirno ime je v stolpcu `source_algorithm`.
+
+**Vseh šest algoritmov s privzetimi nastavitvami** (glavni rezultati do
+2026-12-29; zdaj privzeta XGBoost in LightGBM v tabeli občutljivosti na nastavitve
+ter kontrola in časovno izhodišče poskusa uglaševanja)
+
+| Mapa | Kaj je |
+|---|---|
+| `cc18_v4/combined/` | CC18: RandomForest in XGBoost iz `cc18_v4`, ostali štirje iz `cc18_v3` |
+| `medic3_raw_v2/combined/` | Medic3 (220 razredov): RandomForest in XGBoost iz `medic3_raw_v2`, ostali iz `medic3_raw` |
+| `medic3_160_v2/combined/` | Medic3 (160 razredov): RandomForest in XGBoost iz `medic3_160_v2`, ostali iz `medic3_160` |
 
 **Zagoni, iz katerih so sestavljeni**
 
@@ -38,7 +52,7 @@ zagona (`sources.json` pove, od kod je kateri algoritem).
 
 | `run_id` | Kaj je | Okolje |
 |---|---|---|
-| `cc18_xgb_tuned` | le `xgboost_tuned` (XGBoost, uglašen z iskanjem po mreži in gnezdenim prečnim preverjanjem) na 68 naborih `cc18_tuning`: del 1 = 36 nenasičenih (končan 2026-10-15, job `20494570`, 540 vrstic), del 2 = 32 nasičenih (končan 2026-10-20, jobi `20511472`, `20511665`, `20652997`); skupaj 1020 vrstic, preverjeno 2026-10-21 (`PROVENANCE.md`); `tuning/` = vseh 128 notranjih rezultatov na fold; `metrics.csv` = točnost in log. izguba iz napovedi; primerja se s `cc18_v4/combined` | Arnes `~/envs/tabular3.5`, le CPU |
+| `cc18_xgb_tuned` | le `xgboost_tuned` (XGBoost, uglašen z iskanjem po mreži in gnezdenim prečnim preverjanjem) na 68 naborih `cc18_tuning`: del 1 = 36 nenasičenih (končan 2026-10-15, job `20494570`, 540 vrstic), del 2 = 32 nasičenih (končan 2026-10-20, jobi `20511472`, `20511665`, `20652997`); skupaj 1020 vrstic, preverjeno 2026-10-21 (`PROVENANCE.md`); `tuning/` = vseh 128 notranjih rezultatov na fold; `metrics.csv` = točnost in log. izguba iz napovedi; primerja se z glavnim protokolom (`cc18_boost_lr005/combined`), s privzetim XGBoost iz `cc18_v4/combined` pa za kontrolo in ceno | Arnes `~/envs/tabular3.5`, le CPU |
 
 **Test uhajanja podatkov (poskus 3) — zasnova določena 2026-10-21, zagon 2026-10-21/22**
 
@@ -59,7 +73,8 @@ privzeta XGBoost in LightGBM kot preverba in časovna primerjava na istem
 vozlišču. Zasnova in razlogi: `CLAUDE.md`, What is next, korak 9; potrdila, preverbe
 in rezultati: `PROVENANCE.md` vsakega zagona; `metrics.csv` = točnost in log. izguba;
 `summary/boost_report.txt` = vse številke analize (`scripts/analyze_boost_lr005.py`).
-Mesto poskusa v diplomi še ni določeno.
+V diplomi je različica z 200 drevesi glavni protokol (`combined/` teh zagonov),
+privzete nastavitve in 500 dreves pa preverba občutljivosti.
 
 | `run_id` | Kaj je | Okolje |
 |---|---|---|
@@ -99,9 +114,9 @@ Starejši zagoni (`check_refactor_oldenv`, `subset_v2_local`, `subset_v2`) in ar
 | `summary/` | tabele (CSV + LaTeX), diagram kritične razdalje, `friedman.csv` (chi2_F in Iman-Davenportova F_F), `razlicice.tex`; pri zagonu z enim naborom namesto testov čez nabore `corrected_ttest_holm.csv/.tex` — iz `src/summary.py`, `src/stats.py`, `scripts/gen_version_table.py` | da |
 | `metrics.csv`, `metrics_info.json` | dodatni metriki (točnost, logaritemska izguba) vsakega učenja, izračunani iz `predictions/` brez ponovnega zagona, s kontrolo ROC-AUC iz datotek — iz `scripts/compute_metrics.py`; pri sestavljenem naboru v `combined/` | da |
 | `summary/<metrika>/` | iste tabele in testi za dodatno metriko (`accuracy`, `log_loss`) — `src/summary.py` in `src/stats.py` z `--metric`; nasičenost vedno po ROC-AUC | da |
-| `summary/tuning_*`, `summary/leakage_exploratory*`, `summary/properties_*`, `summary/log_loss/logloss_split*` | analize za besedilo diplome (2026-10-28): poskus uglaševanja (`scripts/analyze_tuning.py`, v `cc18_xgb_tuned`), raziskovalni del testa uhajanja (`scripts/explore_leakage.py`, post hoc, v `cc18_leakage`), prednost temeljnih modelov proti lastnostim naborov (`scripts/analyze_properties.py`, v `cc18_v4/combined`), razčlenitev logaritemske izgube (`scripts/analyze_logloss.py`, v `cc18_v4/combined` in `medic3_160_v2/combined`) | da |
+| `summary/tuning_*`, `summary/leakage_exploratory*`, `summary/properties_*`, `summary/log_loss/logloss_split*` | analize za besedilo diplome (2026-10-28): poskus uglaševanja (`scripts/analyze_tuning.py`, v `cc18_xgb_tuned`), raziskovalni del testa uhajanja (`scripts/explore_leakage.py`, post hoc, v `cc18_leakage`), prednost temeljnih modelov proti lastnostim naborov (`scripts/analyze_properties.py`, v `cc18_boost_lr005/combined`), razčlenitev logaritemske izgube (`scripts/analyze_logloss.py`, v `cc18_boost_lr005/combined` in `medic3_160_boost_lr005/combined`) | da |
 | `summary/boost_*` | analiza dodatnega poskusa s stopnjo učenja 0,05 (2026-12-14): vsaka različica proti svojemu privzetemu in proti ostalim algoritmom, s testi kot v diplomi (`scripts/analyze_boost_lr005.py`, v vseh treh zagonih `*_boost_lr005`); raziskovalni deli so v izpisu tako označeni | da |
-| `summary/literature_*` | primerjava z objavljenimi rezultati (2026-11-06): naši rezultati na 49 množicah CC18, ki jih objavlja tudi članek o TabPFN v2, skupno in po domenah (`scripts/compare_literature.py`, v `cc18_v4/combined`; vir v `literature/README.md`) | da |
+| `summary/literature_*` | primerjava z objavljenimi rezultati (2026-11-06): naši rezultati na 49 množicah CC18, ki jih objavlja tudi članek o TabPFN v2, skupno in po domenah (`scripts/compare_literature.py`, v `cc18_boost_lr005/combined`; vir v `literature/README.md`) | da |
 | `diagnostics/` | dodatne preverbe posameznega zagona, ki jih naredi skript (ne zagon sam), npr. `lightgbm_<različica>_*.csv/.json` iz `scripts/diagnose_lightgbm_medic3.py` — le metrike, nobenih podatkov | da |
 | `PROVENANCE.md`, `sacct.txt` | ročni zapis tega, česar skript ne ve: SLURM opravila, ponovne oddaje, težave | da |
 

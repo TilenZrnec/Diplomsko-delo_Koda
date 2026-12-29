@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Povzetek brez nasičenih naborov (ROC-AUC $\geq$ 0.995).}
+\label{tab:overall-nonsat}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+algorithm & mean\_accuracy\_complete & mean\_accuracy\_own & mean\_rank & n\_wins & n\_failed\_datasets & n\_datasets & train\_time\_median\_s & inference\_time\_median\_s & train\_time\_total\_s & inference\_time\_total\_s \\
+\hline
+tabpfn & 0.8156 & 0.8156 & 1.2703 & 29 & 0 & 37 & 0.1925 & 0.3037 & 345.5310 & 2411.5709 \\
+tabicl & 0.8094 & 0.8094 & 2.0946 & 7 & 0 & 37 & 0.3959 & 0.1092 & 1959.6910 & 4897.6427 \\
+catboost & 0.7862 & 0.7862 & 3.7027 & 0 & 0 & 37 & 3.3670 & 0.0031 & 37502.4467 & 6.7586 \\
+lightgbm & 0.7796 & 0.7796 & 4.4054 & 0 & 0 & 37 & 0.2982 & 0.0062 & 26903.6153 & 29.6203 \\
+random\_forest & 0.7727 & 0.7727 & 4.6081 & 2 & 0 & 37 & 0.1073 & 0.0145 & 523.1552 & 20.2831 \\
+xgboost & 0.7775 & 0.7775 & 4.9189 & 0 & 0 & 37 & 0.2864 & 0.0058 & 59227.7558 & 16.7055 \\
+\hline
+\end{tabular}
+\end{table}

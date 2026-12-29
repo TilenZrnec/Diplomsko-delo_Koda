@@ -47,8 +47,12 @@ KEYS = ["run_id", "dataset", "dataset_id", "algorithm", "repeat", "fold"]
 
 
 def prediction_path(results_dir, row):
+    # source_algorithm: izvirno ime različice, ki v sestavljenem naboru nastopa pod drugim
+    # imenom (scripts/combine_runs.py --take).
+    source = row.get("source_algorithm")
+    algorithm = source if isinstance(source, str) and source else row["algorithm"]
     return os.path.join(results_dir, row["run_id"], "predictions", str(row["dataset_id"]),
-                        f"{row['algorithm']}_r{int(row['repeat'])}_f{int(row['fold'])}.npz")
+                        f"{algorithm}_r{int(row['repeat'])}_f{int(row['fold'])}.npz")
 
 
 def score_fit(path, n_classes):

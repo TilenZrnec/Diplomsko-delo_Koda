@@ -25,7 +25,7 @@ Kontrola: izguba in točnost vsakega učenja morata biti enaki stolpcema v
 metrics.csv (do 1e-9); sicer skript konča z izhodno kodo 1.
 
 Zagon (iz korena repozitorija; napovedi morajo biti na tem računalniku):
-    python scripts/analyze_logloss.py cc18_v4/combined
+    python scripts/analyze_logloss.py cc18_boost_lr005/combined
     python scripts/analyze_logloss.py medic3_160_v2/combined
 Izhod: <zagon>/summary/log_loss/logloss_split.csv (po algoritmih),
 logloss_split_per_dataset.csv, logloss_split_report.txt.
@@ -86,7 +86,7 @@ def split_fit(path, n_classes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("results", help="run_id, mapa zagona ali pot do results.csv (npr. cc18_v4/combined)")
+    parser.add_argument("results", help="run_id, mapa zagona ali pot do results.csv (npr. cc18_boost_lr005/combined)")
     args = parser.parse_args()
 
     config = load_config()

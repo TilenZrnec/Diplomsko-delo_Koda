@@ -15,9 +15,19 @@ velikosti učnih/testnih foldov. Nato:
     python -m src.summary results/runs/<nov>/combined/results.csv
     python -m src.stats   results/runs/<nov>/combined/results.csv [--no-saturated]
 
+Različica algoritma kot glavna nastavitev (dodano 2026-12-29): z --take iz novega
+zagona vzamemo le naštete algoritme in jih v sestavljenem naboru preimenujemo.
+Tako XGBoost in LightGBM s priporočenimi nastavitvami (zagon *_boost_lr005,
+stopnja učenja 0,05 in 200 dreves) v glavnem protokolu nastopata pod imenom
+xgboost oziroma lightgbm. Izvirno ime ostane v stolpcu source_algorithm (po njem
+scripts/compute_metrics.py najde napovedi), parametri pa v hyperparameters.
+Osnovni zagon je lahko tudi že sestavljen nabor (<zagon>/combined).
+
 Zagon (iz korena repozitorija):
     python scripts/combine_runs.py cc18_v4 --base cc18_v3
     python scripts/combine_runs.py medic3_raw_v2 --base medic3_raw
+    python scripts/combine_runs.py cc18_boost_lr005 --base cc18_v4/combined \\
+        --take xgboost_lr005_n200=xgboost lightgbm_lr005_n200=lightgbm
 """
 
 import argparse
@@ -45,26 +55,51 @@ def git_state():
 
 
 def load_run(results_dir, run):
+    """results.csv, nastavitve delitev in commit zagona ali že sestavljenega nabora."""
     run_dir = os.path.join(results_dir, run)
-    df = pd.read_csv(os.path.join(run_dir, "results.csv"), dtype={"dataset_id": str})
-    with open(os.path.join(run_dir, "manifest.json")) as f:
-        manifest = json.load(f)
-    return df, manifest
+    df = pd.read_csv(os.path.join(run_dir, "results.csv"), dtype={"dataset_id": str},
+                     float_precision="round_trip")
+    manifest = os.path.join(run_dir, "manifest.json")
+    if os.path.isfile(manifest):
+        with open(manifest) as f:
+            m = json.load(f)
+        return df, {k: m["config"].get(k) for k in SPLIT_KEYS}, m.get("git_commit")
+    with open(os.path.join(run_dir, "sources.json")) as f:
+        m = json.load(f)
+    return df, m["split_config"], {k: {"run": m[k]["run"], "git_commit": m[k]["git_commit"],
+                                       "algorithms": m[k]["algorithms"]} for k in ("new", "base")}
+
+
+def parse_take(items):
+    """['a=b', 'c'] -> {'a': 'b', 'c': 'c'} (algoritem v novem zagonu -> ime v naboru)."""
+    take = {}
+    for item in items or []:
+        source, _, target = item.partition("=")
+        take[source] = target or source
+    if len(set(take.values())) != len(take):
+        raise SystemExit("--take: dve različici bi dobili isto ime")
+    return take
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("new", help="delni (novejši) zagon, npr. cc18_v4")
     parser.add_argument("--base", required=True, help="osnovni zagon, npr. cc18_v3")
+    parser.add_argument("--take", nargs="+", metavar="ALGORITEM[=IME]",
+                        help="iz novega zagona vzemi le te algoritme (in jih preimenuj)")
     args = parser.parse_args()
 
     results_dir = load_config()["results_dir"]
-    new, new_manifest = load_run(results_dir, args.new)
-    base, base_manifest = load_run(results_dir, args.base)
+    new, new_split, new_commit = load_run(results_dir, args.new)
+    base, base_split, base_commit = load_run(results_dir, args.base)
+    take = parse_take(args.take)
+    unknown = sorted(set(take) - set(new.algorithm))
+    if unknown:
+        raise SystemExit(f"{args.new} nima algoritmov {unknown}")
 
     # 1. Enake nastavitve delitev - sicer foldi niso isti in primerjava ne velja.
     for key in SPLIT_KEYS:
-        a, b = new_manifest["config"].get(key), base_manifest["config"].get(key)
+        a, b = new_split.get(key), base_split.get(key)
         if a != b:
             raise SystemExit(f"{key} se razlikuje: {args.new}={a}, {args.base}={b}")
 
@@ -80,7 +115,11 @@ def main():
     if ((joined.n_train_new != joined.n_train_base) | (joined.n_test_new != joined.n_test_base)).any():
         raise SystemExit("Velikosti foldov se razlikujejo - zagona nista na istih delitvah.")
 
-    # 3. Sestavljanje: novi zagon + manjkajoči algoritmi iz osnovnega.
+    # 3. Sestavljanje: novi zagon (oziroma le --take) + manjkajoči algoritmi iz osnovnega.
+    if take:
+        new = new[new.algorithm.isin(take)].copy()
+        new["source_algorithm"] = new["algorithm"]
+        new["algorithm"] = new["algorithm"].map(take)
     new_algos = sorted(new.algorithm.unique())
     kept = base[~base.algorithm.isin(new_algos)]
     combined = pd.concat([new, kept], ignore_index=True)
@@ -91,13 +130,15 @@ def main():
     combined.to_csv(os.path.join(out_dir, "results.csv"), index=False)
     commit, dirty = git_state()
     sources = {
-        "note": "results.csv = all rows of 'new' + rows of 'base' for the algorithms 'new' lacks",
+        "note": ("results.csv = rows of 'new' for the algorithms in 'take' (renamed; original name in "
+                 "source_algorithm) + rows of 'base' for the algorithms not replaced" if take else
+                 "results.csv = all rows of 'new' + rows of 'base' for the algorithms 'new' lacks"),
         "combined_by": {"script": "scripts/combine_runs.py", "git_commit": commit, "git_dirty": dirty},
-        "new": {"run": args.new, "git_commit": new_manifest.get("git_commit"),
-                "algorithms": new_algos, "rows": int(len(new))},
-        "base": {"run": args.base, "git_commit": base_manifest.get("git_commit"),
+        "new": {"run": args.new, "git_commit": new_commit,
+                **({"take": take} if take else {}), "algorithms": new_algos, "rows": int(len(new))},
+        "base": {"run": args.base, "git_commit": base_commit,
                  "algorithms": sorted(kept.algorithm.unique()), "rows": int(len(kept))},
-        "split_config": {k: new_manifest["config"].get(k) for k in SPLIT_KEYS},
+        "split_config": new_split,
         "rows": int(len(combined)), "datasets": int(combined.dataset_id.nunique()),
     }
     with open(os.path.join(out_dir, "sources.json"), "w") as f:

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Povzetek čez vse nabore.}
+\label{tab:overall}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+algorithm & mean\_roc\_auc\_complete & mean\_roc\_auc\_own & mean\_rank & n\_wins & n\_failed\_datasets & n\_datasets & train\_time\_median\_s & inference\_time\_median\_s & train\_time\_total\_s & inference\_time\_total\_s \\
+\hline
+tabpfn & 0.9416 & 0.9416 & 1.4167 & 48 & 0 & 72 & 0.2111 & 0.4870 & 776.1116 & 8057.6581 \\
+tabicl & 0.9391 & 0.9391 & 1.8611 & 26 & 0 & 72 & 0.4875 & 0.2000 & 3911.5898 & 10440.7181 \\
+catboost & 0.9283 & 0.9283 & 3.2639 & 1 & 0 & 72 & 4.5842 & 0.0043 & 171979.5362 & 13.7773 \\
+lightgbm & 0.9226 & 0.9226 & 4.4167 & 0 & 0 & 72 & 0.4686 & 0.0094 & 80113.3949 & 185.4479 \\
+xgboost & 0.9226 & 0.9226 & 4.8472 & 1 & 0 & 72 & 0.4915 & 0.0078 & 112789.9189 & 44.9536 \\
+random\_forest & 0.9184 & 0.9184 & 5.1944 & 0 & 0 & 72 & 0.1211 & 0.0151 & 1120.0679 & 38.7471 \\
+\hline
+\end{tabular}
+\end{table}

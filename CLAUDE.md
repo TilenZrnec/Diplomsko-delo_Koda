@@ -5,9 +5,22 @@ Explain things to me as if i am a compleete beginner.
 ## Purpose
 Benchmarking 6 classical/foundation-model tabular ML algorithms on OpenML
 datasets (and the private Medic3 dataset) as part of a diploma thesis at FRI
-(Faculty of Computer and Information Science, Ljubljana), with default
-hyperparameters throughout. Comments and docstrings in the codebase are
-written in Slovenian.
+(Faculty of Computer and Information Science, Ljubljana), with default or
+recommended hyperparameters and no per-dataset tuning in the main comparison.
+Comments and docstrings in the codebase are written in Slovenian.
+
+**State on 2026-12-29 — MAIN PROTOCOL CHANGED (option A, agreed with the mentor
+2026-12-21):** XGBoost and LightGBM enter the main comparison with learning rate
+0.05 and 200 trees (the `*_lr005_n200` variants of step 9); RandomForest,
+CatBoost, TabPFN-3.5 and TabICL stay at their library defaults. **The thesis
+result sets are the `combined/` folders of `cc18_boost_lr005`,
+`medic3_raw_boost_lr005` and `medic3_160_boost_lr005`.** The previous sets
+(`cc18_v4/combined`, `medic3_raw_v2/combined`, `medic3_160_v2/combined`, all six at
+defaults) stay: they hold the default XGBoost and LightGBM for the settings
+sensitivity table and are the control and cost baseline of the tuning experiment.
+Never mix the two in one comparison. Nothing was retrained for this. Paragraphs
+below that call `cc18_v4/combined` "the thesis results" describe the state before
+this date.
 
 **State on 2026-10-05:** new library freeze (dated 2026-10-05, conda env
 `tabular3.5`): `tabpfn` 8.5.0 → 9.1.0, i.e. **TabPFN-3 → TabPFN-3.5**, plus patch
@@ -53,21 +66,24 @@ rerun plus the earlier run.
 
 | Run | What it is | Role now |
 |---|---|---|
-| **`cc18_v4/combined/`** | CC18, all six algorithms, 15 folds each: RF + XGBoost from `cc18_v4`, the other four from `cc18_v3` | **THE CC18 thesis results** |
+| **`cc18_boost_lr005/combined/`** | CC18, all six algorithms of the **main protocol since 2026-12-29**: XGBoost and LightGBM = `xgboost_lr005_n200` / `lightgbm_lr005_n200` from `cc18_boost_lr005` (renamed; original name in the column `source_algorithm`), the other four from `cc18_v4/combined` | **THE CC18 thesis results** |
+| **`medic3_raw_boost_lr005/combined/`** | the same for Medic3 with 220 classes (the other four from `medic3_raw_v2/combined`) | **THE Medic3-220 thesis results** (TabPFN fails on the class limit, LightGBM collapses) |
+| **`medic3_160_boost_lr005/combined/`** | the same for Medic3 with 160 classes (the other four from `medic3_160_v2/combined`) | **THE Medic3-160 thesis results** (the only Medic3 variant where TabPFN-3.5 runs) |
+| `cc18_v4/combined/` | CC18, all six algorithms **at library defaults**, 15 folds each: RF + XGBoost from `cc18_v4`, the other four from `cc18_v3` | main results until 2026-12-29; now the default XGBoost/LightGBM of the sensitivity table, the control and cost baseline of the tuning experiment, and the source of the other four algorithms |
 | `cc18_v4` | CC18, **only RandomForest + XGBoost**, rerun after the out-of-the-box fix (Arnes, 2026-10-14/15) | source of RF and XGBoost |
 | `cc18_v3` | CC18, all six algorithms, library freeze 2026-10-05 with TabPFN-3.5 (Arnes, 2026-10-06/08) | source of LightGBM, CatBoost, TabPFN-3.5, TabICL; **its RF and XGBoost rows are superseded** (old preprocessing) — never cite them |
-| **`medic3_raw_v2/combined/`** | Medic3 (220 classes), all six algorithms | **THE Medic3-220 thesis results** (TabPFN fails on the class limit, LightGBM collapses) |
+| `medic3_raw_v2/combined/` | Medic3 (220 classes), all six algorithms **at library defaults** | main results until 2026-12-29; now as `cc18_v4/combined` |
 | `medic3_raw_v2` | Medic3 (220), **RF (fixed) + XGBoost (check, identical to before)** (Arnes, 2026-10-15) | source of RF and XGBoost |
 | `medic3_raw` | Medic3 (220), all six algorithms (Arnes, 2026-10-10/11) | source of LightGBM, CatBoost, TabPFN, TabICL; RF row superseded; `diagnostics/` = LightGBM-collapse analysis |
-| **`medic3_160_v2/combined/`** | Medic3 (160 classes), all six algorithms | **THE Medic3-160 thesis results** (the only Medic3 variant where all six run) |
+| `medic3_160_v2/combined/` | Medic3 (160 classes), all six algorithms **at library defaults** | main results until 2026-12-29; now as `cc18_v4/combined` |
 | `medic3_160_v2` | Medic3 (160), **RF (fixed) + XGBoost (check, identical)** (Arnes, 2026-10-15) | source of RF and XGBoost |
 | `medic3_160` | Medic3 (160), all six algorithms (Arnes, 2026-10-10/11) | source of LightGBM, CatBoost, TabPFN-3.5, TabICL; RF row superseded; `diagnostics/` = LightGBM-collapse analysis |
-| `cc18_xgb_tuned` (Arnes, CPU only) | **tuning experiment**: only `xgboost_tuned` (XGBoost tuned by grid search with nested CV) on `cc18_tuning` — part 1 = the 36 non-saturated CC18 sets (done 2026-10-15, job `20494570`, 540 rows), part 2 = the other 32 (done 2026-10-20, jobs `20511472`, `20511665`, `20652997`); 1020 rows, checked 2026-10-21; `tuning/` = all 128 inner scores per fold; `metrics.csv` = accuracy and log loss | thesis results of experiment 4 (compared with `cc18_v4/combined`) |
+| `cc18_xgb_tuned` (Arnes, CPU only) | **tuning experiment**: only `xgboost_tuned` (XGBoost tuned by grid search with nested CV) on `cc18_tuning` — part 1 = the 36 non-saturated CC18 sets (done 2026-10-15, job `20494570`, 540 rows), part 2 = the other 32 (done 2026-10-20, jobs `20511472`, `20511665`, `20652997`); 1020 rows, checked 2026-10-21; `tuning/` = all 128 inner scores per fold; `metrics.csv` = accuracy and log loss | thesis results of experiment 4 (compared with the main protocol, `cc18_boost_lr005/combined`; `cc18_v4/combined` = default XGBoost for the control, the cost ratio and Probst's tunability) |
 | `subset_v4_local` | 3 datasets, RF + XGBoost, Kremen: check of the out-of-the-box fix; `diagnostics/audit_defaults.txt` = audit of all six | evidence only, not thesis results |
 | `cc18_leakage` (Arnes H100, job `20724058`, 2026-10-21) | **leakage test**: 34 non-saturated CC18 sets × 3 arms (original, monotone warp, warp + noise) × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1530 rows, 0 errors; `DESIGN.md` = the pre-registered design with sources; `PROVENANCE.md` = receipts, checks, result; `summary/leakage_*` = the pre-registered analysis; `diagnostics/perturbation_check.csv` = data-only check of the arms; `metrics.csv` | thesis results of experiment 3 (with `medic3_160_leakage`) |
 | `medic3_160_leakage` (Arnes, jobs `20724059`/`20724060`, 2026-10-21/22) | leakage-test reference: Medic3-160 × the same 3 arms, 45 rows, 0 errors (FMs on GPU, CatBoost on the CPU partition); `PROVENANCE.md`, `metrics.csv` | reference for `cc18_leakage` |
 | `cc18_leakage_ext` (Arnes H100, CIFAR_10 on SXM; jobs `22819833` = sets 0–25, `22819837` = 26–28 mnist/Devnagari/Fashion, `22819838` = 29 CIFAR_10; 2026-12-21/22 from `5e822e9`, merged on Arnes `9b4cf88`, checked 2026-12-28) | **leakage-test extension** after the mentor's review: the same design on the other 30 CC18 sets with a numeric attribute (29 saturated + CIFAR_10) × 3 arms × CatBoost, TabPFN-3.5, TabICL × folds 0–4 = 1350 rows, 0 errors; `DESIGN.md` = pre-registered extension (groups: A = the original 34, B = saturated 29, C = all 64; effect sizes, Lakens 2013 d_z); `PROVENANCE.md` = receipts, checks, result; `summary/leakage_saturated_*` (B) and `summary/leakage_all_*` (C); `diagnostics/perturbation_check.csv` = data-only check (30/30 OK); `metrics.csv` | thesis results of experiment 3 together with `cc18_leakage` and `medic3_160_leakage` |
-| `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only, jobs `22446817`–`22446820`, 2026-12-11/12, from `96a3d6d`) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows), Medic3-220 and Medic3-160 (90 each), 0 errors; `metrics.csv`, results and checks in each `PROVENANCE.md` | numbers for the mentor's questions; their place in the thesis is decided with him |
+| `cc18_boost_lr005`, `medic3_raw_boost_lr005`, `medic3_160_boost_lr005` (Arnes, CPU only, jobs `22446817`–`22446820`, 2026-12-11/12, from `96a3d6d`) | **extra experiment after the mentor's review (What is next, step 9)**: default XGBoost and LightGBM (check + same-node time baseline) and the four `boost_lr005` variants (learning rate 0.05 × 200/500 trees) on CC18 (6480 rows), Medic3-220 and Medic3-160 (90 each), 0 errors; `metrics.csv`, results and checks in each `PROVENANCE.md` | source of the main-protocol XGBoost and LightGBM (200 trees) and of the 500-tree column of the sensitivity table (`tab:nastavitve`) |
 | `subset_xgb_tuned_local` | 3 datasets (credit-g, diabetes, sick), `xgboost_tuned`, Kremen: pilot of the tuning experiment before Arnes | evidence only |
 | `subset_boost_lr005_local` | 3 datasets (credit-g, diabetes, sick), default XGBoost and LightGBM + the four `boost_lr005` variants, Kremen: pilot of step 9 before Arnes | evidence only |
 | `leakage_smoke_local` | sick × 3 arms × CatBoost, TabPFN-3.5, TabICL, Kremen RTX 3060, from `6444529` (clean tree), 45 rows, 0 errors: technical check of the leakage code (sick is saturated, so not in the test) | evidence only |
@@ -285,7 +301,11 @@ while its predictions are on the machine.
   `combine_runs.py <new> --base <old>` (full result set from a partial rerun:
   all rows of the new run + the old run's rows for the algorithms the new one
   lacks, into `<new>/combined/` with `sources.json`; refuses if seeds, folds or
-  datasets differ; then `src.summary` / `src.stats` on `combined/results.csv`),
+  datasets differ; then `src.summary` / `src.stats` on `combined/results.csv`;
+  since 2026-12-29 `--take xgboost_lr005_n200=xgboost
+  lightgbm_lr005_n200=lightgbm` takes only the named algorithms of the new run and
+  renames them, `<old>` may itself be a `<run>/combined` — this is how the
+  main-protocol sets were made),
   `merge_results.py <run>`, `compare_results.py <run A> <run B>`,
   `gen_version_table.py <run>` (LaTeX table of versions from the manifest; adds
   the weights file from `model_checkpoints` to the TabPFN/TabICL rows),
@@ -299,9 +319,11 @@ while its predictions are on the machine.
   `subset_ids.json`, `cc18_ids.json`.
   **Thesis-text analyses (added 2026-10-28 for the first draft; they only read
   results and write summaries, nothing trains):** `analyze_tuning.py` (tuning
-  experiment: checks, tuned vs default, 7-algorithm table with Wilcoxon + Holm,
-  winners, grid edges, cost → `cc18_xgb_tuned/summary/tuning_*`; reproduces every
-  number of its PROVENANCE.md, which came from scratch scripts),
+  experiment: checks, tuned vs the main-protocol XGBoost (`--reference`, since
+  2026-12-29 `cc18_boost_lr005/combined`) and vs the default one (`--default`,
+  `cc18_v4/combined`), 7-algorithm table with Wilcoxon + Holm, winners, grid
+  edges, cost → `cc18_xgb_tuned/summary/tuning_*`; its numbers against the default
+  reproduce the run's PROVENANCE.md, which came from scratch scripts),
   `analyze_boost_lr005.py [--only <run>]` (added 2026-12-14, step 9: checks,
   each learning-rate-0.05 variant vs its default and, put in its place, vs the
   other thesis algorithms, with the tests of `src/stats.py`; exploratory parts
@@ -312,28 +334,30 @@ while its predictions are on the machine.
   properties through `load_dataset` → `results/datasets/<set>.csv`; Medic3 only
   as aggregates; median class size there is the usual median, 180, while
   `profile_medic3.py` prints the upper median, 182), `analyze_properties.py`
-  (FM advantage vs dataset properties, Spearman + Holm → `cc18_v4/combined/
-  summary/properties_*`), `analyze_logloss.py <run>` (log loss split into rows
+  (FM advantage vs dataset properties, Spearman + Holm → `cc18_boost_lr005/
+  combined/summary/properties_*`; the 10,000 boundary counts training rows, i.e.
+  sets above 12,500 rows), `analyze_logloss.py <run>` (log loss split into rows
   with p(true) < eps and the rest, from predictions, checked against
-  `metrics.csv` → `summary/log_loss/logloss_split*`; run on `cc18_v4/combined`
-  and `medic3_160_v2/combined`).
+  `metrics.csv` → `summary/log_loss/logloss_split*`; run on
+  `cc18_boost_lr005/combined` and `medic3_160_boost_lr005/combined`).
   **Agreement with published results (added 2026-11-06, mentor: in the
   Materials chapter, overall and by data domain):** `extract_hollmann2025.py
   <pdf>` (Supplementary Table 4 of the TabPFN v2 Nature paper, TabZilla: 102
   sets × 11 methods, via `pdftotext -layout`; stops unless every row has 11
   values → `results/literature/hollmann2025_tabzilla.csv`, source + sha256 in
   `results/literature/README.md`, the PDF itself is not committed),
-  `compare_literature.py` (our `cc18_v4/combined` pivot + `xgboost_tuned` from
-  `cc18_xgb_tuned` vs their tuned trees and TabPFN v2 on the 49 shared CC18 sets,
-  matched by dataset_id; overall and by domain from
-  `results/datasets/cc18_domains.csv` → `cc18_v4/combined/summary/literature_*`;
+  `compare_literature.py` (our `cc18_boost_lr005/combined` pivot + `xgboost_tuned`
+  from `cc18_xgb_tuned` vs their tuned trees and TabPFN v2 on the 49 shared CC18
+  sets, matched by dataset_id; overall and by domain from `results/datasets/
+  cc18_domains.csv` → `cc18_boost_lr005/combined/summary/literature_*`;
   since 2026-12-21 also a two-sided Wilcoxon per pair with Holm over the 6 pairs
   of each group, and d_z — mentor p. 53 asked "significant? effect size?").
   Result: all six overall differences are significant (p_Holm ≤ 5.3e-4) with
-  |d_z| 0.34–0.58 but medians of only 0.0008–0.0024 ROC-AUC, in the direction
-  the protocols predict (our default trees below their tuned ones, TabPFN-3.5
-  above TabPFN v2); per domain only "Slike in signali" (16 sets) and two pairs
-  of "Računalništvo in besedila" (8) are significant, "Igre in umetni podatki"
+  |d_z| 0.34–0.56 but medians of only 0.0008–0.0019 ROC-AUC, in the direction
+  the protocols predict (our untuned trees below their tuned ones, TabPFN-3.5
+  above TabPFN v2; numbers of the main protocol since 2026-12-29); per domain
+  only "Slike in signali" (16 sets, all pairs) and the tree pairs of
+  "Računalništvo in besedila" (8) are significant, "Igre in umetni podatki"
   (4 sets) is not tested (< 5).
   `cc18_domains.csv` is a **hand-made classification** of all 72 sets into six
   domains by the data's origin as given in the OpenML description (one-line
@@ -1337,8 +1361,10 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      regardless). The tuning-run training-path check is `git diff f7d8366
      0ad1a88 -- <training path>` (the part-2 commit), no longer against HEAD.
 9. **Learning rate 0.05 for XGBoost and LightGBM (`boost_lr005`) — RUNS DONE
-   2026-12-12 (code `48a0088`, run from `96a3d6d`), analysed 2026-12-13; open:
-   the mentor's decision on its place in the thesis.** Trigger: the mentor's
+   2026-12-12 (code `48a0088`, run from `96a3d6d`), analysed 2026-12-13;
+   DECIDED 2026-12-21: the 200-tree setting is the MAIN PROTOCOL (see State at
+   the top), the 500-tree setting and the defaults are the sensitivity check.**
+   Trigger: the mentor's
    review of the first draft. Email 2026-12-01: "sumljivo slabi rezultati
    drevesnih modelov: za mnogo razredov (kot Medic3) se priporoča nižji
    learning rate, recimo 0.05 in več estimatorjev (dreves) - 200 do 500. Jaz
@@ -1462,8 +1488,12 @@ Order from here (the user's decision): CC18 re-run → Medic3 → tuning → lea
      XGBoost). `compute_metrics.py` exits 1 on all three runs: 26 LightGBM
      variant fits exceed the 0.001 ROC-AUC tolerance because saturated
      probabilities tie in float32; `results.csv` holds the correct ROC-AUC.
-   - **Still to do:** predictions from the USB drive to Kremen (user); decision
-     with the mentor; then the thesis tables through `generiraj_rezultate.py`.
+   - **Done 2026-12-29:** predictions on Kremen; main result sets assembled with
+     `combine_runs.py --take`; `compute_metrics.py`, `src.summary`, `src.stats` and
+     the thesis-text analyses rerun on them; thesis tables through
+     `generiraj_rezultate.py`. The thesis says that the literature supports the
+     direction (a lower learning rate, more trees), not the exact values 0.05 and
+     200, and that 200 is reported as main because it is closer to the defaults.
 
 ## FRI methodology requirements (official diploma guidelines)
 Writing/citation rules live in the thesis repo's `CLAUDE.md`
@@ -1524,11 +1554,13 @@ Writing/citation rules live in the thesis repo's `CLAUDE.md`
 ## Conventions
 - Each model module fails soft: exceptions go to `result["error"]`, never
   raised, so one failing (dataset, algorithm, fold) doesn't crash a run.
-- All algorithms use **default hyperparameters** — intentional per the thesis
-  protocol, not an oversight to "fix". (Separate, labelled experiments are the
-  exception and never replace the default rows: `xgboost_tuned`, step 7, and the
-  `boost_lr005` variants, step 9, whose parameters are in `config.yaml` and in each
-  row's `hyperparameters`.) The only non-defaults are the seed
+- The `REGISTRY` entries of all algorithms use **default hyperparameters** —
+  intentional, not an oversight to "fix". Labelled variants (`xgboost_tuned`, step
+  7; `boost_lr005`, step 9) have their own names, with parameters in `config.yaml`
+  and in each row's `hyperparameters`, and never overwrite the default rows. Since
+  2026-12-29 the thesis's main comparison uses the variants `*_lr005_n200` for
+  XGBoost and LightGBM; only `combined/` files show them as `xgboost` / `lightgbm`
+  (column `source_algorithm`). In the default entries the only non-defaults are the seed
   (`random_state`) and compute/logging settings:
   `RandomForestClassifier(n_jobs=-1)`, `LGBMClassifier(verbosity=-1)`,
   `CatBoostClassifier(verbose=False, allow_writing_files=False)`; TabPFN's

@@ -1,0 +1,16 @@
+a,b,rank_diff,significant
+tabpfn,tabicl,0.5416666666666667,False
+tabpfn,catboost,1.9305555555555556,True
+tabpfn,xgboost,3.0972222222222223,True
+tabpfn,lightgbm,3.291666666666667,True
+tabpfn,random_forest,4.138888888888889,True
+tabicl,catboost,1.3888888888888888,True
+tabicl,xgboost,2.5555555555555554,True
+tabicl,lightgbm,2.75,True
+tabicl,random_forest,3.5972222222222223,True
+catboost,xgboost,1.1666666666666665,True
+catboost,lightgbm,1.3611111111111112,True
+catboost,random_forest,2.2083333333333335,True
+xgboost,lightgbm,0.19444444444444464,False
+xgboost,random_forest,1.041666666666667,True
+lightgbm,random_forest,0.8472222222222223,False

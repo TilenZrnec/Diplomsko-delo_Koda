@@ -476,15 +476,20 @@ deactivate SUM
 
 == Delni ponovni zagon: sestavljen nabor rezultatov ==
 U -> COMB : python scripts/combine_runs.py cc18_v4 ~--base cc18_v3
+U -> COMB : python scripts/combine_runs.py cc18_boost_lr005 ~--base cc18_v4/combined\n~--take xgboost_lr005_n200=xgboost lightgbm_lr005_n200=lightgbm
 activate COMB
 COMB -> RES : bere oba results.csv in manifest.json
 COMB -> COMB : preveri enake nastavitve delitev, nabore\nin velikosti foldov
+COMB -> COMB : ~--take: le našteti algoritmi, preimenovani\n(izvirno ime v source_algorithm)
 COMB -> RES : <nov>/combined/results.csv (nov zagon + manjkajoči\nalgoritmi iz starega) in sources.json
 deactivate COMB
 note right of COMB
   Po popravku "kot iz škatle" (2026-10-14) sta ponovno
   tekla le RandomForest in XGBoost; summary in stats
   nato tečeta na combined/results.csv.
+  Z ~--take (2026-12-29) nastane glavni protokol diplome:
+  XGBoost in LightGBM s stopnjo učenja 0,05 in 200
+  drevesi, ostali štirje s privzetimi nastavitvami.
 end note
 
 == Dodatni metriki iz shranjenih napovedi (brez ponovnega učenja) ==
@@ -492,7 +497,8 @@ U -> MET : python scripts/compute_metrics.py <run_id ali combined>
 activate MET
 MET -> RES : results.csv; za vsako uspelo učenje
 predictions/<nabor>/<algo>_r<r>_f<f>.npz
-(pri combined/ iz zagona v stolpcu run_id)
+(pri combined/ iz zagona v stolpcu run_id in pod imenom
+iz source_algorithm)
 MET -> METF : compute_accuracy, compute_log_loss
 (float32 -> float64, vrstica normirana na 1)
 MET -> MET : kontrola: ROC-AUC iz datoteke proti results.csv
@@ -552,10 +558,10 @@ end note
 
 == Poskus uglaševanja: analiza ==
 
-U -> TUNE : python scripts/analyze_tuning.py\n[~--run cc18_xgb_tuned ~--reference cc18_v4/combined]
+U -> TUNE : python scripts/analyze_tuning.py\n[~--run cc18_xgb_tuned ~--reference cc18_boost_lr005/combined\n~--default cc18_v4/combined]
 activate TUNE
 TUNE -> RES : results.csv + metrics.csv obeh; hyperparameters (JSON);\ntuning/<id>/xgboost_tuned_r<r>_f<f>.csv (128 notranjih rezultatov)
-TUNE -> TUNE : preverba: privzeti XGBoost v zagonu = referenca;\nuglašeni proti privzetemu, 7 algoritmov (rang na nabor), Wilcoxon + holm(),\nd_z (paired_effect() iz src/stats.py)
+TUNE -> TUNE : preverba: privzeti XGBoost v zagonu = referenca;\nuglašeni proti XGBoost glavnega protokola in proti privzetemu, 7 algoritmov (rang na nabor), Wilcoxon + holm(),\nd_z (paired_effect() iz src/stats.py)
 TUNE -> TUNE : zmagovalne nastavitve, robovi mreže,\nnotranja ocena proti testni, cena
 TUNE -> SUMOUT : summary/tuning_*.csv, tuning_report.txt
 deactivate TUNE
@@ -580,7 +586,7 @@ DESC --> U : results/datasets/<dataset-set>.csv (le zbirne številke)
 deactivate DESC
 U -> PROP : python scripts/analyze_properties.py
 activate PROP
-PROP -> SUMOUT : bere summary/pivot.csv (cc18_v4/combined) in results/datasets/cc18.csv
+PROP -> SUMOUT : bere summary/pivot.csv (cc18_boost_lr005/combined) in results/datasets/cc18.csv
 PROP -> PROP : prednost = najboljši temeljni model - najboljši ansambel;\nSpearman z lastnostmi + holm(), vsi in nenasičeni
 PROP -> SUMOUT : summary/properties_*.csv, properties_report.txt
 deactivate PROP
@@ -594,7 +600,7 @@ LITX --> U : results/literature/hollmann2025_tabzilla.csv (+ sha256 PDF)
 deactivate LITX
 U -> LIT : python scripts/compare_literature.py
 activate LIT
-LIT -> SUMOUT : bere summary/pivot.csv (cc18_v4/combined), summary/tuning_per_dataset.csv\n(cc18_xgb_tuned), results/datasets/cc18.csv in cc18_domains.csv
+LIT -> SUMOUT : bere summary/pivot.csv (cc18_boost_lr005/combined), summary/tuning_per_dataset.csv\n(cc18_xgb_tuned), results/datasets/cc18.csv in cc18_domains.csv
 LIT -> LIT : povezava po dataset_id (49 skupnih množic); naš - objavljeni:\npovprečje, mediana, Pearson, Spearman; skupno in po domenah
 LIT -> STAT : dvostranski Wilcoxon + holm() čez 6 parov v skupini;\npaired_effect() (kvartila, d_z)
 LIT -> SUMOUT : summary/literature_*.csv, literature_report.txt
@@ -602,7 +608,7 @@ deactivate LIT
 
 == Razčlenitev logaritemske izgube ==
 
-U -> LLS : python scripts/analyze_logloss.py cc18_v4/combined | medic3_160_v2/combined
+U -> LLS : python scripts/analyze_logloss.py cc18_boost_lr005/combined | medic3_160_boost_lr005/combined
 activate LLS
 LLS -> RES : predictions/<nabor>/<algo>_r<r>_f<f>.npz (prediction_path\niz scripts/compute_metrics.py, full_proba iz src/metrics.py)
 LLS -> LLS : izguba = primeri s p(pravi) < eps (vsak 36,04) + ostali;\nkontrola proti metrics.csv

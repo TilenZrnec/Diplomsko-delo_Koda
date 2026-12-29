@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Popravljeni t-testi za ponovljeno prečno preverjanje s Holmovim popravkom.}
+\label{tab:corrected-ttest}
+\begin{tabular}{lrrrrrrrr}
+\hline
+a & b & n & mean\_diff & wins\_a & wins\_b & t & p\_holm & significant \\
+\hline
+catboost & lightgbm & 15 & 0.4390 & 15 & 0 & 65.6402 & 0.0000 & True \\
+catboost & random\_forest & 15 & 0.1157 & 15 & 0 & 78.8710 & 0.0000 & True \\
+catboost & tabicl & 15 & 0.0052 & 15 & 0 & 7.1205 & 0.0000 & True \\
+catboost & xgboost & 15 & 0.0094 & 15 & 0 & 12.8392 & 0.0000 & True \\
+lightgbm & random\_forest & 15 & -0.3233 & 0 & 15 & -43.8204 & 0.0000 & True \\
+lightgbm & tabicl & 15 & -0.4338 & 0 & 15 & -65.8906 & 0.0000 & True \\
+lightgbm & xgboost & 15 & -0.4296 & 0 & 15 & -62.7272 & 0.0000 & True \\
+random\_forest & tabicl & 15 & -0.1105 & 0 & 15 & -81.1120 & 0.0000 & True \\
+random\_forest & xgboost & 15 & -0.1063 & 0 & 15 & -92.6166 & 0.0000 & True \\
+tabicl & xgboost & 15 & 0.0042 & 15 & 0 & 4.7224 & 0.0003 & True \\
+\hline
+\end{tabular}
+\end{table}

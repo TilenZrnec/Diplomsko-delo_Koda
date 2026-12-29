@@ -1,28 +1,33 @@
-"""Analiza poskusa uglaševanja: XGBoost z iskanjem po mreži proti privzetim algoritmom.
+"""Analiza poskusa uglaševanja: XGBoost z iskanjem po mreži proti algoritmom diplome.
 
 Zagon cc18_xgb_tuned (algoritem xgboost_tuned, 68 naborov cc18_tuning, 15 zunanjih
 foldov; zasnova v njegovem PROVENANCE.md in v CLAUDE.md, What is next, korak 7)
-primerja s privzetimi algoritmi diplome (cc18_v4/combined) na istih naborih in
-foldih. Vse številke razdelka o uglaševanju v diplomi izpiše ta skript.
+primerja z algoritmi glavnega protokola (--reference, od 2026-12-29
+cc18_boost_lr005/combined: XGBoost in LightGBM s stopnjo učenja 0,05 in 200
+drevesi, ostali s privzetimi nastavitvami) na istih naborih in foldih. Privzeti
+XGBoost (--default, cc18_v4/combined) ostane za tri stvari: kontrolo zagona,
+ceno uglaševanja (čas na istem vozlišču) in primerjavo z uglasljivostjo pri
+Probst in sod. 2019, ki je merjena glede na privzete vrednosti. Vse številke
+razdelka o uglaševanju v diplomi izpiše ta skript.
 
 Kaj izračuna:
-  1. Preverbe: 1020 vrstic brez napak; isti foldi kot v cc18_v4/combined
+  1. Preverbe: 1020 vrstic brez napak; isti foldi kot v obeh referencah
      (n_train, n_test, n_classes); privzeti XGBoost, ki ga isti proces nauči v
      vsakem foldu (default_test_roc_auc), je enak privzetemu XGBoost iz
      cc18_v4/combined (razlika do zadnjega bita, ~1e-16).
-  2. Uglašeni proti privzetemu XGBoost po naborih (povprečje čez 15 foldov):
-     število boljših naborov, povprečna in mediana razlika, dvostranski
-     Wilcoxonov test (zsplit) - na vseh 68, na nenasičenih in na nasičenih
-     (nasičenost iz cc18_v4/combined, kot v diplomi).
-  3. Sedem algoritmov (šest privzetih + uglašeni XGBoost): povprečni ROC-AUC in
+  2. Uglašeni proti XGBoost glavnega protokola in proti privzetemu po naborih
+     (povprečje čez 15 foldov): število boljših naborov, povprečna in mediana
+     razlika, dvostranski Wilcoxonov test (zsplit) - na vseh 68, na nenasičenih in
+     na nasičenih (nasičenost iz --reference, kot v diplomi).
+  3. Sedem algoritmov (šest iz --reference + uglašeni XGBoost): povprečni ROC-AUC in
      povprečni rang na naborih (src/summary.py: rang na nabor); parni Wilcoxonovi
      testi uglašenega XGBoost proti vsakemu od šestih, Holmov popravek čez teh 6.
      Pri 2. in 3. še velikost učinka (src.stats.paired_effect, dodano 2026-12-21):
      porazdelitev razlik po naborih (mediana, kvartila, sd) in Cohenov d_z
      (Lakens 2013); predznak sledi surovi razliki uglašeni - drugi.
   4. Zaostanek za TabPFN-3.5 pred uglaševanjem in po njem ter delež, ki ga
-     uglaševanje zapre.
-  5. Dodatni metriki (točnost, logaritemska izguba) iz metrics.csv obeh zagonov.
+     uglaševanje zapre (proti obema izhodiščema).
+  5. Dodatni metriki (točnost, logaritemska izguba) iz metrics.csv vseh zagonov.
   6. Zmagovalne nastavitve (tuning/<id>/xgboost_tuned_r<r>_f<f>.csv, vrstica z
      rangom 1) in robovi mreže: kolikokrat zmaga najšibkejši kot (0,01; 100
      dreves) in koliko je notranji rezultat pridobil zadnji korak z 200 na 100
@@ -32,7 +37,8 @@ Kaj izračuna:
 
 Zagon (iz korena repozitorija):
     python scripts/analyze_tuning.py
-    python scripts/analyze_tuning.py --run cc18_xgb_tuned --reference cc18_v4/combined
+    python scripts/analyze_tuning.py --run cc18_xgb_tuned \\
+        --reference cc18_boost_lr005/combined --default cc18_v4/combined
 Izhod: <zagon>/summary/tuning_per_dataset.csv, tuning_overall.csv,
 tuning_wilcoxon_holm.csv, tuning_winners.csv, tuning_report.txt.
 """
@@ -54,12 +60,13 @@ from src.metrics import HIGHER_IS_BETTER  # noqa: E402
 from src.stats import holm, paired_effect  # noqa: E402
 from src.summary import rank_matrix, resolve_results  # noqa: E402
 
-TUNED, DEFAULT = "xgboost_tuned", "xgboost"
+TUNED, MAIN, DEFAULT = "xgboost_tuned", "xgboost", "xgboost_default"
 KEYS = ["dataset", "repeat", "fold"]
 GRID = ["learning_rate", "n_estimators", "min_child_weight", "colsample_bylevel", "subsample"]
 NAMES = {"tabpfn": "TabPFN-3.5", "tabicl": "TabICL", "catboost": "CatBoost", "lightgbm": "LightGBM",
-         "xgboost": "XGBoost (privzeti)", "random_forest": "Naključni gozd",
+         "xgboost": "XGBoost", "random_forest": "Naključni gozd",
          "xgboost_tuned": "XGBoost (uglašeni)"}
+BASELINES = {MAIN: "XGBoost glavnega protokola", DEFAULT: "privzetemu XGBoost"}
 
 
 class Report:
@@ -114,7 +121,9 @@ def load_winners(run_dir, tuned):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", default="cc18_xgb_tuned", help="Zagon poskusa uglaševanja")
-    parser.add_argument("--reference", default="cc18_v4/combined", help="Privzeti algoritmi diplome")
+    parser.add_argument("--reference", default="cc18_boost_lr005/combined",
+                        help="Algoritmi glavnega protokola diplome")
+    parser.add_argument("--default", default="cc18_v4/combined", help="Zagon s privzetim XGBoost")
     args = parser.parse_args()
 
     config = load_config()
@@ -123,40 +132,50 @@ def main():
     ref_csv, ref_dir = resolve_results(args.reference, config)
     tuned = with_metrics(read(tuned_csv), run_dir)
     ref = with_metrics(read(ref_csv), ref_dir)
+    default_csv, default_dir = resolve_results(args.default, config)
+    default_all = with_metrics(read(default_csv), default_dir)
+    default_all = default_all[default_all["algorithm"] == MAIN].assign(algorithm=DEFAULT)
     saturated = read(os.path.join(ref_dir, "summary", "pivot.csv")).set_index("dataset")["saturated"].astype(bool)
     report = Report()
 
     # 1. Preverbe ----------------------------------------------------------------------
     datasets = sorted(tuned["dataset"].unique())
     ref = ref[ref["dataset"].isin(datasets)]
+    default_all = default_all[default_all["dataset"].isin(datasets)]
     report(f"Poskus uglaševanja: {os.path.relpath(run_dir, REPO_ROOT)} proti "
-           f"{os.path.relpath(ref_dir, REPO_ROOT)}")
+           f"{os.path.relpath(ref_dir, REPO_ROOT)}; privzeti XGBoost iz {os.path.relpath(default_dir, REPO_ROOT)}")
     report(f"  vrstic {len(tuned)}, naborov {len(datasets)}, z napako {int(tuned['error'].notna().sum())}")
     hp = tuned["hyperparameters"].map(json.loads)
     tuned["default_test_roc_auc"] = hp.map(lambda h: h["default_test_roc_auc"])
     tuned["chosen_inner_mean"] = hp.map(lambda h: h["chosen_inner_mean"])
     tuned["default_inner_mean"] = hp.map(lambda h: h["default_inner_mean"])
     tuned["cost_ratio"] = hp.map(lambda h: (h["search_time_s"] + h["refit_time_s"]) / h["default_train_time_s"])
-    default = ref[ref["algorithm"] == DEFAULT].set_index(KEYS)
+    default = default_all.set_index(KEYS)
+    main_xgb = ref[ref["algorithm"] == MAIN].set_index(KEYS)
     t = tuned.set_index(KEYS)
-    same_folds = all((t[c] == default.loc[t.index, c]).all() for c in ("n_train", "n_test", "n_classes"))
+    same_folds = all((t[c] == other.loc[t.index, c]).all() for other in (default, main_xgb)
+                     for c in ("n_train", "n_test", "n_classes"))
     d_check = (t["default_test_roc_auc"] - default.loc[t.index, "roc_auc"]).abs()
-    report(f"  isti foldi kot v referenci: {same_folds}; privzeti XGBoost v zagonu = referenca na "
+    report(f"  isti foldi kot v obeh referencah: {same_folds}; privzeti XGBoost v zagonu = cc18_v4 na "
            f"{int((d_check == 0).sum())} od {len(d_check)} foldov, največja razlika {d_check.max():.1e}")
 
     # 2.-4. ROC-AUC in dodatni metriki po naborih -----------------------------------------
-    both = pd.concat([ref, tuned[ref.columns.intersection(tuned.columns)]], ignore_index=True)
+    both = pd.concat([ref, tuned[ref.columns.intersection(tuned.columns)],
+                      default_all[ref.columns.intersection(default_all.columns)]], ignore_index=True)
     algos = list(NAMES)
     subsets = {"vsi": datasets, "nenasičeni": [d for d in datasets if not saturated[d]],
                "nasičeni": [d for d in datasets if saturated[d]]}
     overall_rows, wilcoxon_rows, per_dataset = [], [], None
     for metric in ("roc_auc", "accuracy", "log_loss"):
         better = 1 if HIGHER_IS_BETTER[metric] else -1
-        pivot = both.groupby(["dataset", "algorithm"])[metric].mean().unstack()[algos]
+        full = both.groupby(["dataset", "algorithm"])[metric].mean().unstack()
+        pivot = full[algos]
         if metric == "roc_auc":
-            per_dataset = pivot.assign(saturated=saturated.reindex(pivot.index),
-                                       folds_better=(t["roc_auc"] > default.loc[t.index, "roc_auc"])
-                                       .groupby(level="dataset").sum())
+            per_dataset = full[algos + [DEFAULT]].assign(
+                saturated=saturated.reindex(pivot.index),
+                folds_better=(t["roc_auc"] > main_xgb.loc[t.index, "roc_auc"]).groupby(level="dataset").sum(),
+                folds_better_than_default=(t["roc_auc"] > default.loc[t.index, "roc_auc"])
+                .groupby(level="dataset").sum())
         report()
         report(f"== {metric} ==")
         for subset, names in subsets.items():
@@ -165,21 +184,24 @@ def main():
             for a in algos:
                 overall_rows.append({"metric": metric, "subset": subset, "n": len(p), "algorithm": a,
                                      "mean": p[a].mean(), "mean_rank": ranks[a].mean()})
-            gain = better * (p[TUNED] - p[DEFAULT])
-            eff = paired_effect(p[TUNED] - p[DEFAULT])
-            report(f"  {subset} ({len(p)}): uglašeni proti privzetemu XGBoost: boljši na "
-                   f"{int((gain > 0).sum())}, slabši na {int((gain < 0).sum())}, povprečna razlika "
-                   f"{(p[TUNED] - p[DEFAULT]).mean():+.4f}, mediana {(p[TUNED] - p[DEFAULT]).median():+.4f}, "
-                   f"IQR [{eff['q1_diff']:+.4f}, {eff['q3_diff']:+.4f}], d_z {eff['d_z']:+.2f}, "
-                   f"Wilcoxon p = {wilcoxon(p[TUNED], p[DEFAULT]):.2g}")
+            for base, label in BASELINES.items():
+                b = full.loc[names, base]
+                diff = p[TUNED] - b
+                eff = paired_effect(diff)
+                report(f"  {subset} ({len(p)}): uglašeni proti {label}: povprečje {b.mean():.4f} -> "
+                       f"{p[TUNED].mean():.4f}, boljši na {int((better * diff > 0).sum())}, slabši na "
+                       f"{int((better * diff < 0).sum())}, povprečna razlika {diff.mean():+.4f}, mediana "
+                       f"{diff.median():+.4f}, IQR [{eff['q1_diff']:+.4f}, {eff['q3_diff']:+.4f}], "
+                       f"sd {eff['sd_diff']:.4f}, d_z {eff['d_z']:+.2f}, Wilcoxon p = {wilcoxon(p[TUNED], b):.2g}")
+                if metric == "roc_auc":
+                    gap_b, gap_t = (p["tabpfn"] - b).mean(), (p["tabpfn"] - p[TUNED]).mean()
+                    report(f"    zaostanek za TabPFN-3.5: {gap_b:.4f} -> {gap_t:.4f}, "
+                           f"zaprto {100 * (1 - gap_t / gap_b):.0f} %")
             report("    povprečje / povprečni rang (7 algoritmov): " + ", ".join(
                 f"{NAMES[a]} {p[a].mean():.4f} / {ranks[a].mean():.2f}"
                 for a in sorted(algos, key=lambda a: ranks[a].mean())))
             if metric == "roc_auc":
-                gap_d, gap_t = (p["tabpfn"] - p[DEFAULT]).mean(), (p["tabpfn"] - p[TUNED]).mean()
-                report(f"    zaostanek za TabPFN-3.5: privzeti {gap_d:.4f}, uglašeni {gap_t:.4f}, "
-                       f"zaprto {100 * (1 - gap_t / gap_d):.0f} %; uglašeni pred TabPFN-3.5 na "
-                       f"{int((p[TUNED] > p['tabpfn']).sum())}")
+                report(f"    uglašeni pred TabPFN-3.5 na {int((p[TUNED] > p['tabpfn']).sum())}")
             if subset in ("vsi", "nenasičeni"):
                 block = []
                 for other in [a for a in algos if a != TUNED]:
@@ -242,14 +264,16 @@ def main():
         report(f"  {subset}: notranje preverjanje obeta {inner:+.4f} proti privzetemu, test da {test:+.4f}; "
                f"cena = mediana {s['cost_ratio'].median():.0f}-kratnika privzetega učenja "
                f"(razpon {s['cost_ratio'].min():.0f}-{s['cost_ratio'].max():.0f})")
-    worst = per_dataset.assign(diff=per_dataset[TUNED] - per_dataset[DEFAULT]).sort_values("diff")
+    for base, label in BASELINES.items():
+        worst = (per_dataset[TUNED] - per_dataset[base]).sort_values()
+        report(f"  proti {label}: največji dobički " + ", ".join(
+            f"{n} {d:+.4f}" for n, d in worst.iloc[::-1].head(5).items()) + "; najmanjši " + ", ".join(
+            f"{n} {d:+.4f}" for n, d in worst.head(3).items()))
     for name in worst.index[:2]:
         s = t[t["dataset"] == name]
-        report(f"  {name}: razlika {worst.loc[name, 'diff']:+.4f}; notranji dobiček > 0 na "
+        report(f"  {name} proti privzetemu: razlika {worst[name]:+.4f}; notranji dobiček > 0 na "
                f"{int((s['chosen_inner_mean'] > s['default_inner_mean']).sum())} od {len(s)} foldov, "
                f"testni < 0 na {int((s['roc_auc'] < s['default_test_roc_auc']).sum())}")
-    report(f"  največji dobički: " + ", ".join(
-        f"{n} {d:+.4f}" for n, d in worst["diff"].sort_values(ascending=False).head(5).items()))
     report(f"  čas uglaševanja skupaj (train_time_s): {t['train_time_s'].sum() / 3600:.1f} h na 8 jedrih")
 
     out_dir = os.path.join(run_dir, "summary")

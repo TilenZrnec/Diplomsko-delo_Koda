@@ -1,0 +1,2 @@
+dataset,catboost,lightgbm,random_forest,tabicl,tabpfn,xgboost,saturated
+medic3,2.045190299165109,32.848443821490115,4.769411354006815,2.14383363617538,,2.122422443217373,False

@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Parni Wilcoxonovi testi s Holmovim popravkom.}
+\label{tab:wilcoxon}
+\begin{tabular}{lrrrrrrr}
+\hline
+a & b & n & mean\_diff & wins\_a & wins\_b & p\_holm & significant \\
+\hline
+catboost & lightgbm & 72 & 0.0059 & 49 & 23 & 0.0004 & True \\
+catboost & random\_forest & 72 & 0.0117 & 55 & 17 & 0.0000 & True \\
+catboost & tabicl & 72 & -0.0196 & 7 & 65 & 0.0000 & True \\
+catboost & tabpfn & 72 & -0.0243 & 3 & 69 & 0.0000 & True \\
+catboost & xgboost & 72 & 0.0095 & 61 & 11 & 0.0000 & True \\
+lightgbm & random\_forest & 72 & 0.0058 & 46 & 26 & 0.0386 & True \\
+lightgbm & tabicl & 72 & -0.0255 & 4 & 68 & 0.0000 & True \\
+lightgbm & tabpfn & 72 & -0.0303 & 2 & 70 & 0.0000 & True \\
+lightgbm & xgboost & 72 & 0.0035 & 54 & 18 & 0.0001 & True \\
+random\_forest & tabicl & 72 & -0.0313 & 3 & 68 & 0.0000 & True \\
+random\_forest & tabpfn & 72 & -0.0360 & 3 & 69 & 0.0000 & True \\
+random\_forest & xgboost & 72 & -0.0022 & 39 & 33 & 0.9151 & False \\
+tabicl & tabpfn & 72 & -0.0048 & 19 & 49 & 0.0004 & True \\
+tabicl & xgboost & 72 & 0.0290 & 68 & 4 & 0.0000 & True \\
+tabpfn & xgboost & 72 & 0.0338 & 70 & 2 & 0.0000 & True \\
+\hline
+\end{tabular}
+\end{table}

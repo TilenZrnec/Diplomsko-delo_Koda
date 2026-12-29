@@ -1,0 +1,58 @@
+{
+  "note": "results.csv = rows of 'new' for the algorithms in 'take' (renamed; original name in source_algorithm) + rows of 'base' for the algorithms not replaced",
+  "combined_by": {
+    "script": "scripts/combine_runs.py",
+    "git_commit": "2f18119",
+    "git_dirty": true
+  },
+  "new": {
+    "run": "medic3_raw_boost_lr005",
+    "git_commit": "96a3d6d",
+    "take": {
+      "xgboost_lr005_n200": "xgboost",
+      "lightgbm_lr005_n200": "lightgbm"
+    },
+    "algorithms": [
+      "lightgbm",
+      "xgboost"
+    ],
+    "rows": 30
+  },
+  "base": {
+    "run": "medic3_raw_v2/combined",
+    "git_commit": {
+      "new": {
+        "run": "medic3_raw_v2",
+        "git_commit": "8b601d1",
+        "algorithms": [
+          "random_forest",
+          "xgboost"
+        ]
+      },
+      "base": {
+        "run": "medic3_raw",
+        "git_commit": "420bdac",
+        "algorithms": [
+          "catboost",
+          "lightgbm",
+          "tabicl",
+          "tabpfn"
+        ]
+      }
+    },
+    "algorithms": [
+      "catboost",
+      "random_forest",
+      "tabicl",
+      "tabpfn"
+    ],
+    "rows": 60
+  },
+  "split_config": {
+    "random_state": 42,
+    "n_splits": 5,
+    "n_repeats": 3
+  },
+  "rows": 90,
+  "datasets": 1
+}

@@ -2,15 +2,15 @@
 
 Primerjava za diplomo (poglavje Materiali, razdelek »Skladnost z objavljenimi
 rezultati«; mentor 2026-11-06: skupno in po podatkovnih domenah). Naš povprečni
-ROC-AUC čez 15 učenj (cc18_v4/combined, summary/pivot.csv; uglašeni XGBoost iz
+ROC-AUC čez 15 učenj (cc18_boost_lr005/combined, summary/pivot.csv; uglašeni XGBoost iz
 cc18_xgb_tuned, summary/tuning_per_dataset.csv) primerjamo s povprečnim ROC-AUC,
 ki ga za iste množice objavljajo avtorji modela TabPFN v2 (Hollmann in sod. 2025,
 Supplementary Table 4, zbirka TabZilla: results/literature/hollmann2025_tabzilla.csv,
 scripts/extract_hollmann2025.py). Množice povežemo po identifikatorju OpenML
 (results/datasets/cc18.csv), domene so iz results/datasets/cc18_domains.csv.
 
-Pari: naši privzeti CatBoost, LightGBM, XGBoost in naključni gozd ter naš uglašeni
-XGBoost proti njihovim uglašenim istim algoritmom; naš TabPFN-3.5 proti njihovemu
+Pari: naši neuglašeni CatBoost, LightGBM, XGBoost in naključni gozd (nastavitve
+glavnega protokola) ter naš uglašeni XGBoost proti njihovim uglašenim istim algoritmom; naš TabPFN-3.5 proti njihovemu
 TabPFN v2 (privzeti, ne PHE). Za vsak par: povprečje in mediana razlike (naš -
 objavljeni), Pearsonov in Spearmanov koeficient čez množice, število množic, kjer
 je naš višji ali nižji za več kot MARGIN; isto po domenah.
@@ -141,7 +141,7 @@ def summarise(table, label, alpha):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--run", default="cc18_v4/combined", help="Zagon z rezultati CC18")
+    parser.add_argument("--run", default="cc18_boost_lr005/combined", help="Zagon z rezultati CC18")
     parser.add_argument("--tuned", default="cc18_xgb_tuned", help="Zagon poskusa uglaševanja")
     parser.add_argument("--published", default="results/literature/hollmann2025_tabzilla.csv")
     parser.add_argument("--datasets", default="results/datasets/cc18.csv")
@@ -210,7 +210,7 @@ def main():
             cells.append(f"{r['d_z']:+.2f}/{ph}".rjust(14))
         report(f"  {dom:26} {int(sub['n'].iloc[0]):3d} " + " ".join(cells))
     report()
-    report(f"Privzeti ansambli za več kot {MARGIN} nad objavljenimi uglašenimi:")
+    report(f"Neuglašeni ansambli za več kot {MARGIN} nad objavljenimi uglašenimi:")
     for algo in DEFAULT_TREES:
         d = table.set_index("dataset")[algo + "_diff"]
         report(f"  {algo:14} " + (", ".join(f"{k} {v:+.4f}" for k, v in d[d > MARGIN].items()) or "-"))

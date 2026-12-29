@@ -15,12 +15,13 @@ velikosti ne spremeni ničesar) z dvostransko p-vrednostjo, Holmov popravek čez
 lastnosti, posebej na vseh naborih in na nenasičenih (nasičenost iz pivot.csv,
 najboljši ROC-AUC >= saturation_threshold). Na nasičenih je prednost omejena z
 zgornjo mejo metrike, zato je glavna podmnožica nenasičenih. Dodatno mediana
-prednosti pod in nad mejo LARGE_N primerov (do 10 000 primerov je bil
-ovrednoten TabPFN v2, Hollmann in sod. 2025).
+prednosti pod in nad mejo LARGE_N učnih primerov (največji učni del foldov iz
+results.csv; do 10 000 učnih primerov je bil ovrednoten TabPFN v2, Hollmann in
+sod. 2025; pri petkratnem preverjanju je to 12 500 primerov nabora).
 
 Zagon (iz korena repozitorija):
     python scripts/analyze_properties.py
-    python scripts/analyze_properties.py --run cc18_v4/combined --datasets results/datasets/cc18.csv
+    python scripts/analyze_properties.py --run cc18_boost_lr005/combined --datasets results/datasets/cc18.csv
 Izhod: <zagon>/summary/properties_advantage.csv (po naborih), properties_spearman.csv,
 properties_report.txt.
 """
@@ -48,7 +49,7 @@ PROPERTIES = {
     "categorical_share": "delež kategoričnih atributov",
     "missing_share": "delež manjkajočih vrednosti",
 }
-LARGE_N = 10_000
+LARGE_N = 10_000  # učnih primerov (kontekst temeljnega modela)
 
 
 class Report:
@@ -100,7 +101,7 @@ def spearman(table, alpha):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--run", default="cc18_v4/combined", help="Zagon z rezultati CC18")
+    parser.add_argument("--run", default="cc18_boost_lr005/combined", help="Zagon z rezultati CC18")
     parser.add_argument("--datasets", default="results/datasets/cc18.csv",
                         help="Lastnosti naborov (scripts/describe_datasets.py)")
     args = parser.parse_args()
@@ -111,6 +112,8 @@ def main():
                         float_precision="round_trip").set_index("dataset")
     datasets = pd.read_csv(os.path.join(REPO_ROOT, args.datasets), dtype={"dataset_id": str})
     table = advantage_table(pivot, datasets)
+    results = pd.read_csv(os.path.join(run_dir, "results.csv"), usecols=["dataset", "n_train"])
+    table["n_train"] = table["dataset"].map(results.groupby("dataset")["n_train"].max())
     corr = spearman(table, config["alpha"])
 
     report = Report()
@@ -120,10 +123,10 @@ def main():
     for subset, sub in (("vsi", table), ("nenasičeni", table[~table["saturated"]])):
         report(f"  {subset}: mediana prednosti {sub['advantage'].median():+.4f}, "
                f"povprečje {sub['advantage'].mean():+.4f}")
-        small, large = sub[sub["n_rows"] <= LARGE_N], sub[sub["n_rows"] > LARGE_N]
+        small, large = sub[sub["n_train"] <= LARGE_N], sub[sub["n_train"] > LARGE_N]
         for label, part in ((f"<= {LARGE_N}", small), (f"> {LARGE_N}", large)):
             if len(part):
-                report(f"    {label} primerov: {len(part)} naborov, mediana prednosti "
+                report(f"    {label} učnih primerov: {len(part)} naborov, mediana prednosti "
                        f"{part['advantage'].median():+.4f}, prednost > 0 na "
                        f"{int((part['advantage'] > 0).sum())}, TabPFN-3.5 > CatBoost na "
                        f"{int((part['tabpfn_minus_catboost'] > 0).sum())}")

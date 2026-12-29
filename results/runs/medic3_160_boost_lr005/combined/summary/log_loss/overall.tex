@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Povzetek čez vse nabore.}
+\label{tab:overall}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+algorithm & mean\_log\_loss\_complete & mean\_log\_loss\_own & mean\_rank & n\_wins & n\_failed\_datasets & n\_datasets & train\_time\_median\_s & inference\_time\_median\_s & train\_time\_total\_s & inference\_time\_total\_s \\
+\hline
+catboost & 1.9135 & 1.9135 & 1.0000 & 1 & 0 & 1 & 5549.8376 & 0.2125 & 83261.2608 & 3.1793 \\
+tabpfn & 1.9281 & 1.9281 & 2.0000 & 0 & 0 & 1 & 2.3313 & 74.3964 & 35.2722 & 1116.0612 \\
+xgboost & 1.9783 & 1.9783 & 3.0000 & 0 & 0 & 1 & 459.8496 & 5.4450 & 6592.4973 & 76.8024 \\
+tabicl & 2.0216 & 2.0216 & 4.0000 & 0 & 0 & 1 & 9.9924 & 76.5689 & 150.0374 & 1179.4764 \\
+random\_forest & 4.2027 & 4.2027 & 5.0000 & 0 & 0 & 1 & 11.1405 & 0.3377 & 167.2484 & 5.0760 \\
+lightgbm & 33.3514 & 33.3514 & 6.0000 & 0 & 0 & 1 & 172.9499 & 14.3450 & 2965.0505 & 231.5726 \\
+\hline
+\end{tabular}
+\end{table}
